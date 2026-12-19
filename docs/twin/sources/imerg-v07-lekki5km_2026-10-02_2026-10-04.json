@@ -1,0 +1,16 @@
+{
+  "source_id": "imerg-v07-lekki5km",
+  "provider": "NASA GPM IMERG V07 Final/Late via Earth Engine",
+  "dataset": "NASA/GPM_L3/IMERG_V07",
+  "window_utc": [
+    "2026-10-02T05:30:00Z",
+    "2026-10-04T05:30:00Z"
+  ],
+  "slots": 96,
+  "retrieved_utc": "2026-12-13T16:48:43Z",
+  "local_path": "data/context/imerg_v07_lekki5km_2026-10-02_2026-10-04.csv",
+  "sha256": "b652cf7cd5d0bcc5f2708d524ce27833a4a4edf776b7d27b7bd53cb010f80929",
+  "license": "NASA open data (no restrictions)",
+  "attribution": "NASA GPM IMERG V07 (Huffman et al.)",
+  "resolution": "0.1 deg, 30 min"
+}

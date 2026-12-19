@@ -1,0 +1,75 @@
+{
+  "case_id": "lagos-lekki-5km-2026-06-30",
+  "notes": "Twin settings (R1). Reads the V1 catalogue read-only. Reporting window = the V1 5 km square (EPSG:32631, 10 m). jrc_occurrence_copy is a committed copy of the V1 JRC layer (18 KB), verified against the V1 receipt SHA-256, so land denominators reproduce from a clean clone.",
+  "collection": "catalog/collection.json",
+  "event_item": "lekki-5km-2026-06-30-flood",
+  "control_items": [
+    "lekki-5km-2026-09-10-control-wet",
+    "lekki-5km-2026-09-22-control-dry"
+  ],
+  "followup_items": [
+    "lekki-5km-2026-07-12-after"
+  ],
+  "jrc_occurrence": "outputs/aligned/lagos-lekki-5km-2026-06-30_jrc_water_occurrence.tif",
+  "jrc_receipt_item": "lekki-5km-2026-06-30-flood",
+  "split": {
+    "practice_side": "west",
+    "gap_m": 250
+  },
+  "reference_mode": "retrospective",
+  "baseline_hashes": "docs/twin/baseline_hashes.json",
+  "work_dir": "twin-work",
+  "osm_receipt": "docs/twin/sources/osm-lekki5km-20261212T165230.json",
+  "road_classes_vehicle": [
+    "motorway",
+    "motorway_link",
+    "trunk",
+    "trunk_link",
+    "primary",
+    "primary_link",
+    "secondary",
+    "secondary_link",
+    "tertiary",
+    "tertiary_link",
+    "unclassified",
+    "residential",
+    "living_street",
+    "service",
+    "track"
+  ],
+  "building_overlap_threshold": 0.25,
+  "sources": {
+    "open_buildings": "docs/twin/sources/open-buildings-v3-lekki5km.json",
+    "worldpop": "docs/twin/sources/worldpop-nga-2026-cn-100m-r2025a.json",
+    "dem": "docs/twin/sources/copdem-glo30-N06E003.json"
+  },
+  "jrc_occurrence_copy": "data/context/lagos-lekki-5km-2026-06-30_jrc_water_occurrence.tif",
+  "refresh": {
+    "rules": {
+      "platforms": [
+        "sentinel-1d"
+      ],
+      "orbit_direction": "descending",
+      "relative_orbit": 95,
+      "polarizations": [
+        "VV",
+        "VH"
+      ],
+      "why": "same satellite, lane and polarisations as every V1 label (decision S17)"
+    },
+    "max_age_days": 25,
+    "max_age_why": "Sentinel-1D repeats lane 95 every 12 days; stale after two missed passes plus one day",
+    "failure_log": "twin-work/logs/refresh_failures.jsonl",
+    "scheduler": "disabled (manual only; no scheduler without Chibugo's approval)"
+  },
+  "rain_series": "data/context/imerg_v07_lekki5km_2026-06-28_2026-07-01.csv",
+  "presence_check": {
+    "reference": "outputs/aligned/lagos-lekki-5km-2026-06-30_reference.tif",
+    "band": "VV_reference",
+    "threshold_db": -10.0,
+    "note": "A footprint is drawn as a 3D building only if two independent 2026 sources agree: the brightest touched 10 m cell in the August 2026 Sentinel-1 VV median is at least -10 dB (open ground median -10.9 dB), and the highest touched mean Dynamic World 'built' probability for Nov 2025 - Apr 2026 is at least 0.3 (25th percentile of all cells 0.31).",
+    "optical": "outputs/aligned/lagos-lekki-5km-dynamicworld-built_2025-11-01_2026-05-01.tif",
+    "optical_band": "built_mean",
+    "built_min": 0.3
+  }
+}

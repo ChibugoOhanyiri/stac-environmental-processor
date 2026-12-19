@@ -1,0 +1,27 @@
+# DRAFT (2026-12-12), not active. Move to the repository root only when Chibugo approves the release.
+# Missing before use: a code licence (see LICENSING.md), optional ORCID, and the Zenodo DOI once archived.
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "STAC Environmental Processor: Sentinel-1 radar evidence for the Lagos (Lekki) flood of 30 June 2026"
+type: software
+authors:
+  - family-names: Ohanyiri
+    given-names: Chibugo
+repository-code: "https://github.com/ChibugoOhanyiri/stac-environmental-processor"
+url: "https://chibugoohanyiri.github.io/stac-environmental-processor/"
+abstract: >-
+  Reproducible pipeline that finds Sentinel-1 radar scenes for a reported flood, prepares them the
+  same way every time, records the results as a STAC catalogue with receipts, and compares the flood
+  morning with control days. Lekki, Lagos, 30 June 2026: about 10% of observed land brightened on
+  radar against under 1% on two control days. Measured surface change consistent with the reported
+  flood; not a validated flood-extent map.
+keywords:
+  - Sentinel-1
+  - SAR
+  - STAC
+  - flood
+  - Lagos
+  - remote sensing
+license: MIT
+# version: TO BE SET at release
+# date-released: TO BE SET at release

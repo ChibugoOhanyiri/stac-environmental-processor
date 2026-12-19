@@ -1,0 +1,19 @@
+{
+  "source_id": "copdem-glo30-N06E003",
+  "provider": "Copernicus DEM GLO-30 via AWS Open Data (copernicus-dem-30m)",
+  "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N06_00_E003_00_DEM/Copernicus_DSM_COG_10_N06_00_E003_00_DEM.tif",
+  "version": "GLO-30 public release (2021/1 distribution on AWS)",
+  "license": "Copernicus DEM GLO-30 licence (free use and redistribution with attribution)",
+  "attribution": "Copernicus DEM: \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "units": "metres",
+  "datum": "EGM2008 geoid (vertical); WGS84 (horizontal)",
+  "resolution": "1 arc-second (~30 m)",
+  "quality": "DSM (surface incl. buildings/trees); absolute vertical accuracy spec < 4 m (90% LE)",
+  "downloaded_utc": "2026-12-12T17:00:01Z",
+  "server_last_modified": "Mon, 09 May 2022 14:01:25 GMT",
+  "bytes": 28321443,
+  "sha256": "de0cd1c9ef4bf7c22643bfa1f4f39c4aa5a4b37c068f076acd6697ea2306110d",
+  "seconds": 63.5,
+  "local_path": "twin-work/cache/dem/Copernicus_DSM_COG_10_N06_00_E003_00_DEM.tif",
+  "redistribution": "raw file not committed; derived summaries and a downsampled terrain mesh may be published with attribution"
+}

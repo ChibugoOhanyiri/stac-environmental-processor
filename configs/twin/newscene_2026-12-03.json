@@ -1,0 +1,40 @@
+{
+  "case_id": "lagos-lekki-5km-newscene-2026-12-03",
+  "notes": "D1 refresh (created 2026-12-13 by Claude): newest compatible scene found by the live CDSE search of 2026-12-13. Same square, satellite, track and August reference as the V1 cards. Dry season; no flood reported to our knowledge. Purpose: a newer observation processed with the unchanged V1 rules. Not a flood case.",
+  "gee_collection": "COPERNICUS/S1_GRD",
+  "area": {
+    "name": "5 km square over central Lekki (Osapa to Orchid, lagoon edge to the north)",
+    "centre_lon": 3.54,
+    "centre_lat": 6.445,
+    "half_size_m": 2500
+  },
+  "satellite": {
+    "platform_number": "D",
+    "instrument_mode": "IW",
+    "orbit_pass": "DESCENDING",
+    "relative_orbit": 95,
+    "bands": [
+      "VV",
+      "VH"
+    ]
+  },
+  "dates": {
+    "event": {
+      "start": "2026-12-03",
+      "end": "2026-12-04",
+      "label": "newer observation (dry season)"
+    },
+    "reference": {
+      "start": "2026-08-01",
+      "end": "2026-09-01",
+      "label": "dry reference (August median)",
+      "combine": "median"
+    }
+  },
+  "output": {
+    "folder": "outputs/aligned",
+    "crs": "EPSG:32631",
+    "pixel_size_m": 10,
+    "nodata": -9999
+  }
+}

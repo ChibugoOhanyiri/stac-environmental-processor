@@ -1,0 +1,7 @@
+scenario,observed_land_cells,both,radar_only,model_only,neither,share_of_radar_cells_in_model_wet,share_of_model_wet_with_radar,note
+S1,220722,5527,15254,45535,154406,0.266,0.1082,hypothetical model vs one radar date; agreement is not validation
+S2,220722,5543,15238,46531,153410,0.2667,0.1064,hypothetical model vs one radar date; agreement is not validation
+S1-n005,220722,5714,15067,46514,153427,0.275,0.1094,hypothetical model vs one radar date; agreement is not validation
+S1-rain50,220722,3670,17111,31016,168925,0.1766,0.1058,hypothetical model vs one radar date; agreement is not validation
+S1-100m,220722,4481,16300,41280,158661,0.2156,0.0979,hypothetical model vs one radar date; agreement is not validation
+S1-20m,220722,5584,15197,48269,151672,0.2687,0.1037,hypothetical model vs one radar date; agreement is not validation

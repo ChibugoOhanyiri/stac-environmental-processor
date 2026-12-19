@@ -1,0 +1,30 @@
+# Isolated modelling environment (C1, 2026-12-12, macOS arm64, Python 3.13.16). Install:
+#   /opt/homebrew/bin/python3.13 -m venv .venv-model && .venv-model/bin/python -m pip install -r requirements-model.txt
+# Kept apart from requirements.txt so the V1 pipeline and the R1 viewer never depend on solver packages.
+aenum==3.1.18
+anuga==4.2.0
+certifi==2026.11.20
+cftime==1.6.6.1
+contourpy==1.4.0
+cycler==0.12.1
+dill==0.4.1
+fonttools==4.69.1
+julian==0.14
+kiwisolver==1.5.1
+matplotlib==3.11.2
+meshpy==2026.1.1
+netCDF4==1.7.5.1.post1
+numpy==2.5.5
+packaging==26.4
+pandas==3.1.2
+pillow==13.0.0
+pymetis==2025.2.2
+pyparsing==3.3.3
+pyproj==3.8.0
+pyswmm==2.2.0
+python-dateutil==4.0.0
+scipy==1.18.1
+swmm-toolkit==0.17.0
+typing_extensions==4.16.0
+tzdata==2026.6
+xarray==2026.12.0

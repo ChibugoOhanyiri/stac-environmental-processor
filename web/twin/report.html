@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lekki flood investigation: evidence report (R1)</title>
+<style>
+  @font-face { font-family: "Plex"; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Plex"; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Plex Mono"; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Source Serif"; src: url(fonts/source-serif-4-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Source Serif"; src: url(fonts/source-serif-4-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  :root { --text:#15202b; --text-muted:#4a5868; --bg:#ffffff; --surface-2:#e6ecf2; --line:#c9d2dc; --accent:#1f5fa8;
+          --hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Crect width='6' height='6' fill='%23f2b233'/%3E%3Cpath d='M-1 7L7 -1M-1 1L1 -1M5 7L7 5' stroke='%237a4d00' stroke-width='1'/%3E%3C/svg%3E"); }
+  ::selection { background:#cfe0f5; }
+  body { font: 400 1.0625rem/1.55 "Source Serif", Georgia, serif; color: var(--text); background: var(--bg); max-width: 72ch; margin: 48px auto; padding: 0 24px; }
+  h1 { font: 600 2rem/1.1 "Source Serif", Georgia, serif; letter-spacing: -.015em; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font: 600 1.25rem/1.2 "Source Serif", Georgia, serif; margin: 48px 0 12px; }
+  p, li { text-wrap: pretty; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .meta { color: var(--text-muted); font: 400 .8125rem/1.5 "Plex Mono", monospace; }
+  .mark { background: var(--hatch) left bottom / 6px 3px repeat-x; padding-bottom: 3px; }
+  table { border-collapse: collapse; width: 100%; font: 400 .8125rem/1.4 "Plex", sans-serif; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px 6px 0; text-align: left; vertical-align: top; }
+  th { color: var(--text-muted); font-weight: 600; } td.n { text-align: right; white-space: nowrap; }
+  figure { margin: 24px 0; display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  figure img { width: 100%; height: auto; aspect-ratio: 480 / 630; border: 1px solid var(--line); }
+  figcaption { grid-column: 1 / -1; font: 400 .8125rem/1.5 "Plex", sans-serif; color: var(--text-muted); }
+  .box { background: var(--surface-2); padding: 16px 20px; }
+  .noprint { font: 400 .875rem "Plex", sans-serif; display:flex; gap:16px; align-items:center; }
+  .noprint button { font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 4px; cursor: pointer; }
+  .noprint button:hover { background: #194f8c; }
+  @media print { body { margin: 0; max-width: none; font-size: 11pt; } a { color: var(--text); } .noprint { display: none; } h2 { margin-top: 24px; } }
+</style>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231f5fa8'/%3E%3Cpath d='M0 11h16v5H0z' fill='%23f2b233'/%3E%3C/svg%3E">
+</head>
+<body>
+<p class="noprint"><a href="./">Back to the interactive view</a><button onclick="print()">Print or save as PDF</button></p>
+<h1>Lekki flood investigation: evidence report</h1>
+<p class="meta" id="meta"></p>
+<div class="box" id="question"></div>
+<h2>Event and observation</h2><div id="event"></div>
+<h2>Key observation, with denominators</h2><div id="key"></div>
+<h2>Mapped features coinciding with the signal</h2><div id="features"></div>
+<figure><img id="crop-a" alt="Demo building on the flood day"><img id="crop-b" alt="Same building on a comparison day">
+<figcaption id="crop-cap"></figcaption></figure>
+<h2>Uncertainty</h2><div id="uncert"></div>
+<h2>Model status</h2><p>The release includes <strong>hypothetical</strong> storm runs (a 2D flood model, ANUGA: for example 100 mm over 6 hours) shown in the viewer's Simulate view. They are what-if scenarios, not the 30 June event: the ground model includes rooftops, there are no drains, and the lagoon level is assumed. Real flood depth, timing and drainage behaviour are <strong>not</strong> estimated, because no ground survey, drain records, lagoon levels or timed depth observations are available.</p>
+<h2>Where to verify on the ground</h2><div id="verify"></div>
+<h2>Limitations</h2>
+<ul>
+  <li><span class="mark">Radar brightening</span> is a change in how strongly the surface reflects radar, not a measurement of water. In cities it is consistent with water next to walls, but construction, vehicles and wet materials can cause it too.</li>
+  <li>The comparison image is an August 2026 median, taken after the June event: the June comparison is retrospective.</li>
+  <li>No independent map of the water's edge exists for the satellite pass, so no accuracy (precision, recall, IoU) is reported.</li>
+  <li>Buildings and roads come from maps made after the event (OpenStreetMap December 2026; Open Buildings to ~2023). OSM holds about half of the detected buildings here.</li>
+  <li>Population is a modelled 2026 projection spread evenly within 100 m cells; it is not a count of people affected.</li>
+  <li>Terrain is a 30 m surface model including roofs and trees, with metres of vertical error.</li>
+</ul>
+<h2>Sources and licences</h2><ul id="attrib"></ul>
+<p class="meta" id="prov"></p>
+<script src="data/summary.js"></script>
+<script>
+"use strict";
+const S = window.TWIN_SUMMARY, esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const by = Object.fromEntries(S.items.map(i => [i.item_id, i]));
+const E = by[S.event_item], CTL = S.control_items.map(id => by[id]);
+const pct = (n, d) => d > 0 ? (100 * n / d).toFixed(2) + "%" : "unavailable", fmt = n => Math.round(+n).toLocaleString("en-GB");
+const land = (it, z) => it.accounting[z]["n:land got louder"], den = (it, z) => it.accounting[z].observed_land;
+document.getElementById("meta").textContent = `Case ${S.case_id}, runs ${Object.values(S.runs).join(", ")}, code ${S.code_commit}${S.dirty_diff_hash ? " (uncommitted changes)" : ""}, generated from web/twin/data/summary.js`;
+document.getElementById("question").innerHTML = `<strong>Question for the planner.</strong> Where did the satellite radar record unusual change on the morning of the reported 30 June 2026 Lagos flood, which mapped buildings and roads coincide with it, and where would a ground check be most informative? <strong>Scale:</strong> 5 km × 5 km square of central Lekki, 10 m cells (EPSG:32631).`;
+document.getElementById("event").innerHTML = `<p>Sentinel-1D radar, descending pass, relative orbit 95, ${esc(E.observed_at_wat)} (${esc(E.observed_at_utc)}). Image ${esc(E.source_item_ids.event[0])}. Reference: median of ${E.source_item_ids.reference.length} August 2026 images (after the event). Controls processed identically: ${CTL.map(c => esc(c.observed_at_wat.slice(0, 10)) + " (" + esc(c.role) + ")").join(", ")}. Follow-up: ${esc(by["lekki-5km-2026-07-12-after"]?.observed_at_wat.slice(0, 10) || "n/a")}.</p>`;
+document.getElementById("key").innerHTML = `<table><tr><th>Date</th><th>Role</th><th>Whole square: brightening ÷ observed land</th><th>East test half</th><th>÷ all cells</th></tr>` +
+  S.items.map(i => `<tr><td>${esc(i.observed_at_wat)}</td><td>${esc(i.role)}</td><td class="n">${pct(land(i, "whole"), den(i, "whole"))} (${fmt(land(i, "whole"))} ÷ ${fmt(den(i, "whole"))})</td><td class="n">${pct(land(i, "test (east)"), den(i, "test (east)"))}</td><td class="n">${pct(land(i, "whole"), i.accounting.whole.all_pixels)}</td></tr>`).join("") +
+  `</table><p>Observed land = cells that were never water in the JRC 1984–2021 record and were seen on both dates. The two threshold numbers came from a recorded search on the west half that used the two comparison days; the smoothing window was chosen on the whole area, and the flood/comparison gap holds under every window tried (6–15×).</p>`;
+document.getElementById("features").innerHTML = `<table><tr><th>Date</th><th>OSM buildings overlapping (≥ 25%)</th><th>Open Buildings overlapping</th><th>Vehicle road aligned</th><th>Modelled residents in overlapping cells</th></tr>` +
+  S.items.map(i => `<tr><td>${esc(i.observed_at_wat.slice(0, 10))}</td><td class="n">${fmt(i.buildings_osm.buildings_overlapping)} of ${fmt(i.buildings_osm.buildings_in_window)} (${fmt(i.buildings_osm.buildings_overlap_ge_25pct)})</td><td class="n">${fmt(i.buildings_open_buildings.overlapping)} of ${fmt(i.buildings_open_buildings.in_window)}</td><td class="n">${(i.roads.surface_m_in_signal / 1000).toFixed(1)} of ${(i.roads.surface_m_in_window / 1000).toFixed(0)} km</td><td class="n">${i.population ? fmt(i.population.in_signal_cells) + " of " + fmt(i.population.window_total) : "not computed (newer scene)"}</td></tr>`).join("") + `</table>`;
+document.getElementById("crop-a").src = `data/downloads/crop_${S.event_item}.svg`;
+document.getElementById("crop-b").src = `data/downloads/crop_${S.control_items[0]}.svg`;
+fetch("data/downloads/b1_demo_building.json").then(r => r.json()).then(d => {
+  document.getElementById("crop-cap").textContent = `Building ${d.feature_id} (${d.footprint_m2.toFixed(0)} m²): ${Object.entries(d.by_item).map(([k, v]) => v.observed_at_wat.slice(0, 10) + " " + (100 * v.overlap_fraction).toFixed(0) + "%").join(", ")} of footprint in radar brightening. Its condition on the day is unknown.`;
+}).catch(() => { document.getElementById("crop-cap").textContent = "Crop caption needs a web server (open via http://)."; });
+const s = E.sensitivity, sh = E.shift;
+document.getElementById("uncert").innerHTML = `<ul>
+<li>Rule choices (9 combinations of smoothing and change threshold, re-run from the original radar arrays): flood-day brightening ${(100 * s.land_share_min).toFixed(1)}–${(100 * s.land_share_max).toFixed(1)}% of observed land; OSM buildings overlapping ${fmt(s.osm_bldg_min)}–${fmt(s.osm_bldg_max)}. Controls stay below ${Math.max(...CTL.map(c => 100 * c.sensitivity.land_share_max)).toFixed(1)}% in every combination.</li>
+<li>Position: moving the signal one cell (10 m) north, south, east or west gives ${fmt(sh.osm_bldg_min)}–${fmt(sh.osm_bldg_max)} OSM buildings.</li>
+<li>Building maps disagree: ${fmt(E.buildings_osm.buildings_overlapping)} (OSM) vs ${fmt(E.buildings_open_buildings.overlapping)} (Open Buildings).</li>
+<li>These are sensitivity ranges, not confidence intervals.</li></ul>`;
+document.getElementById("verify").innerHTML = `<p>Best-value checks are places where the flood-day signal is strong and repeats in the next heavy rain but is absent on comparison days (for example building ${"osm:way/316981819"}, lon 3.52682, lat 6.44100), and places named in news reports where the signal is weak (Agungi). A dated photograph with location and time, or a surveyed high-water mark, at such places would test whether brightening corresponded to standing water. One photograph checks one place; it cannot validate the map.</p>`;
+document.getElementById("attrib").innerHTML = S.attribution.map(a => `<li>${esc(a)}</li>`).join("");
+document.getElementById("prov").textContent = "Downloads with every numerator and denominator: data/downloads/. Method and code: docs/twin/ in the repository. AI assistance: implementation by Claude (Anthropic) in sessions with the research lead, Chibugo Ohanyiri, who set the question and approved scope decisions.";
+</script>
+</body>
+</html>

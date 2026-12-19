@@ -1,0 +1,145 @@
+{
+  "label": "SYNTHETIC solver checks, not a Lekki flood simulation",
+  "engine": "anuga 4.2.0",
+  "python": "3.13.16",
+  "storm": {
+    "intensity_mm_h": 36.0,
+    "duration_s": 1800.0,
+    "basin_m": [
+      200.0,
+      200.0
+    ]
+  },
+  "cases": {
+    "dry": {
+      "case": "dry",
+      "cells": 576,
+      "slope": 0.0,
+      "rain_in_m3": 0.0,
+      "stored_m3": 0.0,
+      "boundary_net_m3": 0.0,
+      "budget_residual_m3": 0.0,
+      "budget_residual_frac": null,
+      "max_depth_m": 0.0,
+      "cfl": 0.9,
+      "downstream_stage_rise_m": 0.0,
+      "runtime_s": 0.0
+    },
+    "flat_closed": {
+      "case": "flat_closed",
+      "cells": 576,
+      "slope": 0.0,
+      "rain_in_m3": 720.0,
+      "stored_m3": 720.0,
+      "boundary_net_m3": -0.0,
+      "budget_residual_m3": 0.0,
+      "budget_residual_frac": 0.0,
+      "max_depth_m": 0.018,
+      "cfl": 0.9,
+      "downstream_stage_rise_m": 0.0,
+      "runtime_s": 0.3
+    },
+    "slope_outflow": {
+      "case": "slope_outflow",
+      "cells": 576,
+      "slope": 0.005,
+      "rain_in_m3": 720.0,
+      "stored_m3": 18.7944,
+      "boundary_net_m3": -701.2056,
+      "budget_residual_m3": -0.0,
+      "budget_residual_frac": 0.0,
+      "max_depth_m": 0.001601,
+      "cfl": 0.9,
+      "downstream_stage_rise_m": 0.0,
+      "runtime_s": 0.0
+    },
+    "slope_outflow_fine": {
+      "case": "slope_outflow_fine",
+      "cells": 2304,
+      "slope": 0.005,
+      "rain_in_m3": 720.0,
+      "stored_m3": 18.4515,
+      "boundary_net_m3": -701.5485,
+      "budget_residual_m3": 0.0,
+      "budget_residual_frac": 0.0,
+      "max_depth_m": 0.001719,
+      "cfl": 0.9,
+      "downstream_stage_rise_m": 0.0,
+      "runtime_s": 0.2
+    },
+    "slope_outflow_half_cfl": {
+      "case": "slope_outflow_half_cfl",
+      "cells": 576,
+      "slope": 0.005,
+      "rain_in_m3": 720.0,
+      "stored_m3": 19.0368,
+      "boundary_net_m3": -700.9632,
+      "budget_residual_m3": 0.0,
+      "budget_residual_frac": 0.0,
+      "max_depth_m": 0.00162,
+      "cfl": 0.5,
+      "downstream_stage_rise_m": 0.0,
+      "runtime_s": 0.0
+    },
+    "slope_stage_rise": {
+      "case": "slope_stage_rise",
+      "cells": 576,
+      "slope": 0.005,
+      "rain_in_m3": 720.0,
+      "stored_m3": 1790.9282,
+      "boundary_net_m3": 1070.9282,
+      "budget_residual_m3": 0.0,
+      "budget_residual_frac": 0.0,
+      "max_depth_m": 0.286126,
+      "cfl": 0.9,
+      "downstream_stage_rise_m": 0.3,
+      "runtime_s": 0.1
+    }
+  },
+  "outflow_coarse_m3": 701.206,
+  "outflow_fine_m3": 701.548,
+  "grid_outflow_diff_frac": 0.0005,
+  "half_cfl_outflow_diff_frac": 0.0003,
+  "checks": [
+    {
+      "check": "dry basin stays dry",
+      "pass": true
+    },
+    {
+      "check": "closed flat basin stores all rain (<1%)",
+      "pass": true
+    },
+    {
+      "check": "closed flat basin depth = 18 mm",
+      "pass": true
+    },
+    {
+      "check": "sloped basin drains (outflow > 0)",
+      "pass": true
+    },
+    {
+      "check": "sloped basin water budget closes (<1%)",
+      "pass": true
+    },
+    {
+      "check": "fine grid water budget closes (<1%)",
+      "pass": true
+    },
+    {
+      "check": "coarse vs fine outflow within 10%",
+      "pass": true
+    },
+    {
+      "check": "half time step (CFL 0.5) outflow within 2%",
+      "pass": true
+    },
+    {
+      "check": "downstream stage rise: budget closes (<1%)",
+      "pass": true
+    },
+    {
+      "check": "downstream stage rise holds back more water",
+      "pass": true
+    }
+  ]
+}

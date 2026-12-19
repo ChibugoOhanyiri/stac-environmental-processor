@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lekki, 06:29: what the radar saw on 30 June 2026 (research twin, R1)</title>
+<meta name="description" content="A 3D research twin of a 5 km square of Lekki, Lagos, on the morning of the 30 June 2026 flood: Sentinel-1 radar brightening, real buildings and roads, rain timing and control days.">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<style>
+  /* Quality line: dusk over Lekki, seen from above. Everything on the map is real data; light marks only
+     what the radar measured that morning, and every glowing number can be traced to its denominator.
+     Fonts: Source Serif 4 for the story (documentary, calm), IBM Plex Sans for interface, Plex Mono for times,
+     coordinates and IDs. Both OFL, self-hosted.
+     Contrast (computed, WCAG 2.2) on --surface #0f171f: text 15.3:1, muted 8.1:1, faint 5.4:1, signal 9.6:1,
+     accent 9.6:1; hero text sits on a scrim no lighter than #0a1016 at 85%.
+     Brief override (user, 2026-12-13, mockup "realistic and futuristic"): a left-hand dark fade over the map
+     keeps hero text readable; it is the only gradient. */
+  @font-face { font-family: "Plex"; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Plex"; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Plex Mono"; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Source Serif"; src: url(fonts/source-serif-4-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Source Serif"; src: url(fonts/source-serif-4-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    --bg:#0a1016; --surface:#0f171f; --surface-2:#17222d; --surface-3:#1e2b38; --line:#2a3846; --control-line:#5d6e80;
+    --text:#e6edf3; --text-muted:#9fb0c0; --text-faint:#7d8fa1;
+    --signal:#f2b233; --signal-ink:#1a1200; --accent:#7cc4ff; --on-accent:#07121d; --focus:#7cc4ff;
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+    --r1:4px; --r2:8px; --pill:999px;
+    --fs-xs:.8125rem; --fs-s:.875rem; --fs-m:1rem; --fs-l:1.25rem; --fs-xl:1.75rem;
+    --fs-title: clamp(2.75rem, min(6.4vw, 10.5vh), 6rem); --fs-hero: clamp(3rem, min(7vw, 11vh), 6.5rem);
+    --drawer: 440px;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  ::selection { background: #33506b; color: var(--text); }
+  body { margin:0; font: 400 var(--fs-m)/1.5 "Plex", system-ui, sans-serif; color:var(--text); background:var(--bg); overflow:hidden; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .mono { font-family: "Plex Mono", ui-monospace, monospace; }
+  button { font: inherit; color: inherit; }
+
+  /* ---------- map stage ---------- */
+  #stage { position:fixed; inset:0; display:grid; grid-template-columns: 1fr; gap:2px; background: var(--line); }
+  #stage.split { grid-template-columns: 1fr 1fr; }
+  .mapwrap { position:relative; background: var(--bg); }
+  .mapwrap[hidden] { display:none; }
+  .map { position:absolute; inset:0; }
+  .maplabel { position:absolute; top: 88px; right: var(--s5); z-index:2; background: var(--surface); padding: var(--s2) var(--s3); border-radius: var(--r1); font-size: var(--fs-xs); color: var(--text-muted); pointer-events:none; }
+  .maplabel b { display:block; color: var(--text); font: 600 var(--fs-s) "Plex", sans-serif; }
+  .scrim { position:fixed; inset:0 auto 0 0; width: min(62vw, 900px); pointer-events:none; z-index:1;
+           background: linear-gradient(90deg, rgba(10,16,22,.92) 0%, rgba(10,16,22,.78) 38%, rgba(10,16,22,0) 100%); transition: opacity .4s var(--ease); }
+  body.split .scrim, body.drawer-open .scrim { opacity: 0; }
+
+  /* ---------- top bar ---------- */
+  header#top { position:fixed; top:0; left:0; right:0; z-index:5; display:flex; align-items:center; justify-content:space-between; padding: var(--s5) var(--s7); pointer-events:none; }
+  header#top > * { pointer-events:auto; }
+  .brand { display:flex; align-items:center; gap: var(--s3); color: var(--text); text-decoration:none; font: 600 var(--fs-s) "Plex", sans-serif; }
+  .brand svg { width:36px; height:36px; }
+  .brand span { color: var(--text-muted); font-weight:400; }
+  nav.top { display:flex; gap: var(--s2); }
+  nav.top a, nav.top button { min-height:44px; display:inline-flex; align-items:center; padding: 0 var(--s4); border:0; background:none; color: var(--text-muted); text-decoration:none; font-size: var(--fs-m); cursor:pointer; border-radius: var(--r1); transition: color .15s var(--ease); }
+  nav.top a:hover, nav.top button:hover { color: var(--text); }
+  nav.top [aria-current=page] { color: var(--text); box-shadow: inset 0 -2px 0 var(--signal); }
+
+  /* ---------- hero ---------- */
+  #hero { position:fixed; left: var(--s7); top: 50%; transform: translateY(-54%); z-index:3; max-width: 560px; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+  body.drawer-open #hero, body.split #hero { opacity:0; pointer-events:none; transform: translate(-16px, -54%); }
+  #hero h1 { font: 600 var(--fs-title)/1 "Source Serif", Georgia, serif; letter-spacing: -.035em; margin: 0; font-variant-numeric: tabular-nums; }
+  #hero .date { font-size: var(--fs-l); color: var(--text); margin: var(--s3) 0 var(--s7); }
+  #hero .date span { color: var(--text-muted); }
+  #hero .big { font: 600 var(--fs-hero)/.95 "Source Serif", Georgia, serif; color: var(--signal); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  #hero p.what { font-size: var(--fs-l); line-height: 1.4; margin: var(--s3) 0 var(--s4); max-width: 30ch; text-wrap: pretty; }
+  #hero p.vs { color: var(--text-muted); margin: 0 0 var(--s4); max-width: 38ch; }
+  #hero p.vs strong { color: var(--text); font-weight:600; }
+  #hero p.unconfirmed { color: var(--text); margin: 0 0 var(--s6); }
+  .glow { color: var(--signal); font-style: normal; }
+  button.cta { display:inline-flex; align-items:center; gap: var(--s3); min-height: 52px; padding: 0 var(--s5); border: 1px solid var(--text); border-radius: 2px; background: rgba(10,16,22,.4); color: var(--text); font-size: var(--fs-l); cursor:pointer; transition: background-color .2s var(--ease), color .2s var(--ease); }
+  button.cta:hover { background: var(--text); color: var(--bg); }
+  button.cta svg { width:18px; height:18px; }
+
+  /* ---------- bottom bar: legend, timeline, view switch ---------- */
+  footer#bar { position:fixed; left:0; right:0; bottom:0; z-index:4; display:grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; gap: var(--s3) var(--s6); align-items:end; padding: 0 var(--s7) var(--s6); pointer-events:none; }
+  footer#bar > * { pointer-events:auto; }
+  .legend { grid-column: 1 / 3; display:flex; flex-wrap:wrap; gap: var(--s2) var(--s5); font-size: var(--fs-s); color: var(--text); text-shadow: 0 1px 3px #000; }
+  .legend span { display:inline-flex; align-items:center; gap: var(--s2); }
+  .key { display:inline-block; width:14px; height:14px; flex:none; }
+  .k-sig { background: var(--signal); } .k-bld { border: 2px solid var(--signal); } .k-road { width:18px; height:2px; background:#f6d9a0; }
+  .k-wat { background:#1d4f9a; } .k-ob { background:#33404e; } .k-test { border: 1px dashed #8fa0b2; }
+  ol.timeline { grid-column: 1 / 3; grid-row: 2; position:relative; list-style:none; margin:0; padding: 0; display:grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  ol.timeline::before { content:""; position:absolute; left: 22px; right: 0; top: 21px; height:1px; background: rgba(230,237,243,.55); }
+  ol.timeline .fill { position:absolute; left: 22px; top: 20px; height:3px; background: var(--signal); border-radius: 2px; transition: width .35s var(--ease); }
+  ol.timeline li { position:relative; }
+  ol.timeline button { display:flex; flex-direction:column; align-items:flex-start; gap: var(--s2); min-height: 64px; min-width: 88px; padding: 12px 0 0; border:0; background:none; cursor:pointer; color: var(--text); text-shadow: 0 1px 3px #000; }
+  ol.timeline .dot { display:block; width:20px; height:20px; margin-left: 12px; border-radius:50%; border: 2px solid var(--text); background: var(--bg); transition: transform .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease); }
+  ol.timeline button:hover .dot { transform: scale(1.15); }
+  ol.timeline button[aria-pressed=true] .dot { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 0 6px rgba(242,178,51,.22); }
+  ol.timeline .lbl { font: 400 var(--fs-m) "Plex", sans-serif; }
+  ol.timeline .lbl small { display:block; font: 400 var(--fs-xs) "Plex Mono", monospace; color: var(--text-muted); }
+  ol.timeline button[aria-pressed=true] .lbl { color: var(--signal); }
+  .switch { grid-column: 3; grid-row: 2; display:inline-flex; padding: 3px; border: 1px solid var(--signal); border-radius: var(--pill); background: rgba(10,16,22,.75); align-self: center; }
+  .switch button { min-width: 56px; min-height: 40px; border:0; border-radius: var(--pill); background:none; color: var(--text); cursor:pointer; transition: background-color .2s var(--ease), color .2s var(--ease); }
+  .switch button[aria-pressed=true] { background: var(--signal); color: var(--signal-ink); font-weight:600; }
+
+  /* ---------- evidence drawer ---------- */
+  aside#drawer { position:fixed; inset:0 auto 0 0; width: var(--drawer); background: var(--surface); overflow-y:auto; z-index:6; padding: 96px var(--s5) var(--s7);
+                 transform: translateX(-100%); visibility:hidden; transition: transform .35s var(--ease), visibility 0s linear .35s; scrollbar-color: var(--surface-3) transparent; }
+  body.drawer-open aside#drawer { transform:none; visibility:visible; transition: transform .35s var(--ease); }
+  #drawer .close { position:absolute; top: var(--s5); right: var(--s5); }
+  #drawer h2 { font: 600 var(--fs-s)/1.3 "Plex", sans-serif; margin: var(--s6) 0 var(--s3); }
+  #drawer h2.first { font: 400 var(--fs-xl)/1.18 "Source Serif", Georgia, serif; margin: 0 0 var(--s4); text-wrap: balance; }
+  .note { font-size: var(--fs-xs); color: var(--text-faint); margin: var(--s2) 0 0; text-wrap: pretty; }
+  figure.rain { margin: 0; }
+  figure.rain svg { display:block; width:100%; height:auto; overflow: visible; }
+  figure.rain figcaption { font-size: var(--fs-xs); color: var(--text-muted); margin-top: var(--s2); text-wrap: pretty; }
+  dl.stats { display:grid; grid-template-columns: 1fr auto; gap: var(--s3) var(--s4); margin: 0; }
+  dl.stats dt { color: var(--text-muted); font-size: var(--fs-s); }
+  dl.stats dt small { display:block; color: var(--text-faint); font-size: var(--fs-xs); }
+  dl.stats dd { margin:0; text-align:right; font: 600 var(--fs-m) "Plex Mono", monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  dl.stats dd small { display:block; font: 400 var(--fs-xs) "Plex Mono", monospace; color: var(--text-faint); }
+  .controls { display:flex; flex-wrap:wrap; gap: var(--s2); align-items:center; }
+  button.act, select { font: 400 var(--fs-s) "Plex", sans-serif; min-height: 44px; padding: 0 var(--s4); border: 1px solid var(--control-line); border-radius: var(--r1); background: var(--surface-2); color: var(--text); cursor:pointer; transition: background-color .15s var(--ease); }
+  button.act:hover, select:hover { background: var(--surface-3); }
+  button.act.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  button.act.primary:hover { background: #a3d6ff; }
+  label.inline { display:flex; align-items:center; gap: var(--s2); font-size: var(--fs-s); color: var(--text-muted); }
+  .caveat { background: var(--surface-2); padding: var(--s3) var(--s4); border-radius: var(--r1); font-size: var(--fs-s); color: var(--text-muted); margin: var(--s5) 0 0; text-wrap: pretty; }
+  .caveat strong { color: var(--text); }
+  details { margin-top: var(--s4); border-top: 1px solid var(--line); }
+  details summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600; font-size: var(--fs-s); list-style: none; }
+  details summary::-webkit-details-marker { display:none; }
+  details summary::before { content: "+"; font-family: "Plex Mono", monospace; width: 1.5em; color: var(--text-muted); }
+  details[open] summary::before { content: "\2212"; }
+  table { border-collapse:collapse; width:100%; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+  th, td { border-bottom:1px solid var(--line); padding: var(--s2) var(--s2) var(--s2) 0; text-align:left; vertical-align:top; }
+  thead th { color: var(--text-muted); font-weight:600; }
+  tbody th { font-weight: 400; }
+  td.n { text-align:right; white-space: nowrap; font-family: "Plex Mono", monospace; }
+  .src { color: var(--text-faint); font-size: var(--fs-xs); }
+  ul.plain { padding-left: var(--s4); font-size: var(--fs-xs); color: var(--text-muted); }
+  ul.plain li { margin: var(--s1) 0; }
+  .row { display:flex; gap: var(--s2); align-items:center; min-height: 32px; font-size: var(--fs-s); }
+  label.row { cursor:pointer; }
+  input[type=checkbox], input[type=radio] { width:18px; height:18px; accent-color: var(--signal); }
+
+  .simlabel { position:fixed; top: 88px; right: 72px; z-index:3; width: min(360px, calc(100vw - 96px)); background: rgba(15,23,31,.92); border: 1px solid rgba(124,196,255,.35);
+              border-radius: var(--r2); padding: var(--s3) var(--s4); font-size: var(--fs-s); line-height: 1.45; text-align:left; text-wrap: pretty; backdrop-filter: blur(6px); }
+  .simlabel b { display:block; margin-bottom: 2px; }
+  .simlabel .sep { display:block; margin-top: var(--s1); color: var(--text-muted); font-size: var(--fs-xs); }
+  .simlabel[hidden] { display:none; }
+
+  body.drawer-open footer#bar { padding-left: calc(var(--drawer) + var(--s6)); }
+  body.drawer-open .readout { display:none; }
+  .simlabel b { color: #9cc3ff; }
+  button.sound { display:inline-flex; align-items:center; gap: var(--s2); }
+  button.sound svg { width:18px; height:18px; }
+  button.sound .on { display:none; }
+  button.sound[aria-pressed=true] .on { display:inline; }
+  button.sound[aria-pressed=true] .off { display:none; }
+  button.sound[aria-pressed=true] { color: var(--text); }
+  input[type=range] { width: 100%; accent-color: #4f8fe6; min-height: 32px; }
+  .k-d1 { background:#4f8fe6; } .k-d2 { background:#2f6fd0; } .k-d3 { background:#1b4fae; }
+  /* ---------- inspector ---------- */
+  #inspector { position:fixed; right:0; top:0; bottom:0; width:380px; background: var(--surface); padding: var(--s7) var(--s5) var(--s5); overflow:auto; z-index:7; border-left: 1px solid var(--line); font-size: var(--fs-s); }
+  #inspector[hidden] { display:none; }
+  #inspector .close { position:absolute; top: var(--s4); right: var(--s4); }
+  #inspector h2 { margin: 0 0 var(--s4); font: 400 var(--fs-xl) "Source Serif", Georgia, serif; }
+  dl.facts { display:grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s3); margin: 0 0 var(--s4); }
+  dl.facts dt { color: var(--text-faint); } dl.facts dd { margin:0; overflow-wrap:anywhere; }
+  #loading { position:fixed; right: var(--s7); top: 50%; z-index:2; margin:0; font: 400 var(--fs-s) "Plex Mono", monospace; color: var(--text-muted); text-shadow: 0 0 4px #000; }
+  #loading[hidden] { display:none; }
+  .readout { position:fixed; right: var(--s7); bottom: 132px; z-index:2; font: 400 var(--fs-xs) "Plex Mono", monospace; color: var(--text-muted); pointer-events:none; text-shadow: 0 0 4px #000; }
+
+  #fallback { position:fixed; inset:0; overflow:auto; padding: 120px var(--s7) var(--s7) 640px; }
+  #fallback img { max-width: 48%; background: #fff; border-radius: var(--r1); }
+
+  .maplibregl-ctrl-top-right { top: 80px; }
+  .maplibregl-ctrl-group { background: var(--surface) !important; }
+  .maplibregl-ctrl-group button + button { border-top-color: var(--line) !important; }
+  .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1) brightness(.85); }
+  .maplibregl-ctrl-attrib { background: rgba(10,16,22,.85) !important; color: var(--text-faint) !important; }
+  .maplibregl-ctrl-attrib a { color: var(--text-muted) !important; }
+  .maplibregl-ctrl-attrib-button { filter: invert(1); }
+  .maplibregl-ctrl-bottom-left { display:none; }
+
+  @media (max-height: 880px) and (min-width: 901px) {
+    #hero { top: 96px; transform: none; }
+    body.drawer-open #hero, body.split #hero { transform: translateX(-16px); }
+    #hero .date { margin-bottom: var(--s5); }
+    #hero p.what { font-size: var(--fs-m); margin-bottom: var(--s3); }
+    #hero p.vs { font-size: var(--fs-s); margin-bottom: var(--s3); }
+    #hero p.unconfirmed { margin-bottom: var(--s4); }
+    button.cta { min-height: 44px; font-size: var(--fs-m); }
+  }
+  @media (max-width: 900px) {
+    header#top { padding: var(--s4); }
+    .brand span, nav.top .opt { display:none; }
+    nav.top { gap: 0; }
+    nav.top a, nav.top button { padding: 0 var(--s2); font-size: var(--fs-s); min-width: 44px; justify-content:center; }
+    button.sound span { position:absolute; width:1px; height:1px; overflow:hidden; clip: rect(0 0 0 0); }
+    .switch button { min-width: 44px; }
+    #hero { left: var(--s4); right: var(--s4); top: 96px; transform:none; }
+    body.drawer-open #hero { transform:none; }
+    #hero .date { margin-bottom: var(--s5); }
+    #hero p.what { font-size: var(--fs-m); }
+    .scrim { width: 100vw; background: rgba(10,16,22,.62); }
+    footer#bar { padding: 0 var(--s4) var(--s4); grid-template-columns: 1fr auto; gap: var(--s2); }
+    .legend { display:none; }
+    ol.timeline { grid-column: 1; grid-row: 2; }
+    ol.timeline button { min-width: 0; }
+    ol.timeline .lbl small { display:none; }
+    .switch { grid-column: 2; }
+    #stage.split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    aside#drawer { width: 100vw; }
+    .simlabel { top: auto; right: var(--s4); left: var(--s4); width: auto; bottom: 132px; }
+    body.drawer-open footer#bar { padding-left: var(--s4); }
+    #inspector { left:0; top:auto; width:auto; max-height:60vh; border-left:0; border-top:1px solid var(--line); }
+    .readout { display:none; }
+    #fallback { padding: 420px var(--s4) var(--s4); }
+  }
+  @media (max-width: 520px) {
+    .brand { font-size: 0; gap: 0; }
+    ol.timeline .lbl { font-size: var(--fs-xs); }
+    .switch button { min-width: 40px; min-height: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<meta name="theme-color" content="#0a1016">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a1016'/%3E%3Crect x='3' y='7' width='3' height='6' fill='%232c3a48'/%3E%3Crect x='7' y='4' width='3' height='9' fill='%23f2b233'/%3E%3Crect x='11' y='8' width='2' height='5' fill='%232c3a48'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<div id="stage">
+  <div class="mapwrap"><div class="maplabel" id="label-a" hidden></div><div class="map" id="map-a" role="region" aria-label="3D map of Lekki on the selected morning"></div></div>
+  <div class="mapwrap" id="wrap-b" hidden><div class="maplabel" id="label-b"></div><div class="map" id="map-b" role="region" aria-label="Map of the comparison morning"></div></div>
+</div>
+<div class="scrim" aria-hidden="true"></div>
+<div class="readout" id="ro-a" aria-hidden="true"></div>
+<div class="simlabel" id="simlabel" role="status" hidden></div>
+<p id="loading" role="status">Building the city…</p>
+
+<header id="top">
+  <a class="brand" href="./" aria-label="Lekki radar study, home">
+    <svg viewBox="0 0 36 36" fill="none" stroke="#e6edf3" stroke-width="1.6" aria-hidden="true"><rect x="12" y="12" width="9" height="9" transform="rotate(45 16.5 16.5)"/><path d="M8 25l5-5M20 13l5-5M4 21l4 4M21 4l4 4"/><path d="M24 26a6 6 0 0 0 4-4M26 30a10 10 0 0 0 6-6" stroke="#f2b233"/></svg>
+    Lekki <span>radar study</span>
+  </a>
+  <nav class="top" aria-label="Sections">
+    <button id="nav-story" aria-current="page">Story</button>
+    <button id="nav-explore">Explore</button>
+    <button id="nav-sim">Simulate</button>
+    <a class="opt" href="report.html">Methods</a>
+    <button id="sound" class="sound" aria-label="Rain sound" aria-pressed="false" title="Synthesised rain sound, off by default"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z"/><path class="on" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/><path class="off" d="M13.5 8l4 4M17.5 8l-4 4"/></svg><span>Rain sound</span></button>
+  </nav>
+</header>
+
+<section id="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title"></h1>
+  <p class="date" id="hero-date"></p>
+  <div class="big" id="hero-big" aria-live="polite"></div>
+  <p class="what" id="hero-what"></p>
+  <p class="vs" id="hero-vs"></p>
+  <p class="unconfirmed">Flood extent remains unconfirmed.</p>
+  <button class="cta" id="cta">Explore the evidence <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 13L13 5M6 5h7v7"/></svg></button>
+</section>
+
+<footer id="bar">
+  <div class="legend" aria-label="Map legend">
+    <span><i class="key k-sig"></i>Radar brightening</span>
+    <span><i class="key k-bld"></i>Building on the signal</span>
+    <span><i class="key k-ob"></i>Building detected by AI (not in OSM)</span>
+    <span><i class="key k-road"></i>Mapped roads</span>
+    <span><i class="key k-wat"></i>Permanent water</span>
+  </div>
+  <ol class="timeline" id="timeline" aria-label="Choose a morning"></ol>
+  <div class="switch" role="group" aria-label="Map view">
+    <button id="v2d" aria-pressed="false">2D</button><button id="v3d" aria-pressed="true">3D</button>
+  </div>
+</footer>
+
+<aside id="drawer" aria-label="Evidence" aria-hidden="true">
+  <button class="act close" id="drawer-close">Close</button>
+  <h2 class="first" id="lead"></h2>
+  <h2>The rain before the picture</h2>
+  <figure class="rain" id="rain"></figure>
+  <h2>What sat on the signal</h2>
+  <dl class="stats" id="stats"></dl>
+  <h2>Compare two mornings</h2>
+  <div class="controls">
+    <button class="act primary" id="btn-compare" aria-pressed="false"></button>
+    <label class="inline">Compare with <select id="sel-b"></select></label>
+  </div>
+  <div class="controls" style="margin-top:8px">
+    <label class="inline">Height <select id="sel-exag" aria-label="Height exaggeration"></select></label>
+  </div>
+  <p class="note" id="view-note"></p>
+  <section id="sim-section" aria-labelledby="sim-h">
+    <h2 id="sim-h">What if: a hypothetical storm</h2>
+    <div id="sim"></div>
+  </section>
+  <div class="caveat"><strong>Radar brightening is not a flood map.</strong> Walls standing in water reflect radar strongly, but so do new construction, parked vehicles and wet ground. Nobody mapped the water's edge that morning, so no accuracy is claimed, and a lit building is not a damaged building.</div>
+  <details><summary>All numbers, side by side</summary><div id="numbers"></div></details>
+  <details><summary>How sure is this?</summary><div id="sure"></div></details>
+  <details><summary>Layers</summary><div id="layers"></div></details>
+  <details><summary>Downloads and sources</summary><div id="downloads"></div></details>
+  <p class="note" id="stamp"></p>
+  <p class="note"><a href="report.html">Printable evidence report</a>. <a href="../">The original radar study (V1)</a>.</p>
+</aside>
+<section id="inspector" hidden aria-label="Feature details" tabindex="-1"></section>
+<div id="fallback" hidden></div>
+
+<script src="data/summary.js"></script>
+<script src="data/context.js"></script>
+<script src="data/signals.js"></script>
+<script src="data/buildings.js"></script>
+<script src="data/buildings_ob.js"></script>
+<script src="data/roads.js"></script>
+<script src="data/rain.js"></script>
+<script src="data/sim.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.4.2/dist.min.js"></script>
+<script>
+"use strict";
+const S = window.TWIN_SUMMARY, C = window.TWIN_CONTEXT, SIG = window.TWIN_SIGNALS, RAIN = window.TWIN_RAIN;
+const ITEMS = S.items, IDX = Object.fromEntries(ITEMS.map((it, i) => [it.item_id, i]));
+const BYDATE = [...ITEMS].sort((x, y) => x.observed_at_utc.localeCompare(y.observed_at_utc));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const share = (n, d) => (d && +d > 0) ? 100 * n / d : null;
+const pct = (n, d, k = 1) => { const v = share(n, d); return v === null ? "unavailable" : v.toFixed(k) + "%"; };
+const fmt = n => Math.round(+n).toLocaleString("en-GB");
+const ROLE = {"newer observation": "Later pass", "flood day": "Flood morning", "next heavy rain": "Next heavy rain", "control (wet)": "Wet comparison", "control (dry)": "Relatively dry comparison"};
+const roleName = it => ROLE[it.role] || it.role;
+const SHORT = {"control (dry)": "Drier day"};   // timeline labels are narrow; full name stays in the aria-label
+const roleShort = it => SHORT[it.role] || roleName(it);
+const testShare = it => share(it.accounting["test (east)"]["n:land got louder"], it.accounting["test (east)"].observed_land);
+const landShare = it => share(it.accounting.whole["n:land got louder"], it.accounting.whole.observed_land);
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTHS_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const wat = utc => new Date(Date.parse(utc) + 3600e3);
+const watDay = it => { const d = wat(it.observed_at_utc); return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
+const watDayLong = it => { const d = wat(it.observed_at_utc); return d.getUTCDate() + " " + MONTHS_LONG[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
+const watShort = it => { const d = wat(it.observed_at_utc); return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()]; };
+const watTime = utc => { const d = wat(utc); return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0"); };
+const isHttp = location.protocol.startsWith("http");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const narrow = matchMedia("(max-width: 900px)").matches;
+const dur = ms => reduced ? 0 : ms;
+
+// ---------- state (mirrored in the URL) ----------
+const q = new URLSearchParams(location.search);
+const state = {
+  a: Object.hasOwn(IDX, q.get("a") ?? "") ? q.get("a") : S.event_item,
+  b: Object.hasOwn(IDX, q.get("b") ?? "") ? q.get("b") : S.control_items[0],
+  compare: q.get("cmp") === "1",
+  drawer: q.get("tab") === "explore",
+  view: q.get("view") === "2d" ? "2d" : "3d",
+  exag: Math.max(1, Math.min(20, +q.get("exag") || 1)),
+  layers: { signal: q.get("sig") !== "0", water: true, buildings: true, ob: q.get("ob") !== "0", roads: q.get("roads") !== "0", imagery: q.get("img") !== "0", unconfirmed: q.get("nr") !== "0" },
+  sim: (window.TWIN_SIM && Object.hasOwn(window.TWIN_SIM.scenarios, q.get("sim") ?? "")) ? q.get("sim") : "",
+  simT: q.get("t") ?? "peak",
+  selected: null
+};
+{ // a shared link with an hour that does not exist falls back to the peak instead of blanking the map
+  const sl = state.sim && window.TWIN_SIM.scenarios[state.sim].slices;
+  if (state.simT !== "peak" && !(sl && /^\d+$/.test(state.simT) && +state.simT < sl.length)) state.simT = "peak";
+}
+function pushUrl() {
+  const p = new URLSearchParams({ a: state.a, b: state.b, cmp: state.compare ? 1 : 0, tab: state.drawer ? "explore" : "story", view: state.view,
+    exag: state.exag, sig: state.layers.signal ? 1 : 0, ob: state.layers.ob ? 1 : 0, roads: state.layers.roads ? 1 : 0, img: state.layers.imagery ? 1 : 0, nr: state.layers.unconfirmed ? 1 : 0, sim: state.sim, t: state.simT });
+  history.replaceState(null, "", "?" + p.toString());
+}
+
+// ---------- rain ----------
+const PASS = Date.parse(RAIN.pass_utc);
+const slots = RAIN.slots.map(([t, v]) => ({ t: Date.parse(t), v }));
+const mmBetween = (a, b) => slots.filter(s => s.t >= a && s.t + 1800e3 <= b).reduce((x, s) => x + s.v * 0.5, 0);
+const before48 = mmBetween(PASS - 48 * 3600e3, PASS);
+const peak = slots.reduce((m, s) => s.v > m.v ? s : m, slots[0]);
+function rainChart() {
+  const W = 392, H = 132, top = 18, bot = 22, t0 = slots[0].t, t1 = slots[slots.length - 1].t + 1800e3;
+  const vmax = Math.max(8, Math.ceil(peak.v));
+  const x = t => (t - t0) / (t1 - t0) * W, y = v => top + (1 - v / vmax) * (H - top - bot);
+  const bw = Math.max(1, W / slots.length - 0.6);
+  let g = "";
+  for (let d = Date.UTC(2026, 5, 28); d <= t1; d += 864e5) {
+    const xd = x(d - 3600e3);
+    if (xd >= 0 && xd <= W) g += `<line x1="${xd.toFixed(1)}" x2="${xd.toFixed(1)}" y1="${top}" y2="${H - bot}" stroke="#2a3846"/>` +
+      `<text x="${(xd + 4).toFixed(1)}" y="${H - 6}" fill="#7d8fa1" font-size="11" font-family="Plex Mono, monospace">${new Date(d).getUTCDate()} ${MONTHS[new Date(d).getUTCMonth()]}</text>`;
+  }
+  const bars = slots.map(s => s.v > 0 ? `<rect x="${x(s.t).toFixed(1)}" y="${y(s.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - bot - y(s.v)).toFixed(1)}" fill="${s.t < PASS ? "#5b8fe0" : "#2f4a6e"}"><title>${watTime(new Date(s.t).toISOString())} WAT: ${s.v.toFixed(1)} mm/h</title></rect>` : "").join("");
+  const xp = x(PASS), xk = x(peak.t);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Half-hourly satellite rain estimate over the square from 28 June to 1 July 2026, with the radar pass marked at 06:29 WAT on 30 June">
+    ${g}${bars}
+    <line x1="${xp.toFixed(1)}" x2="${xp.toFixed(1)}" y1="2" y2="${H - bot}" stroke="#f2b233" stroke-width="1.5"/>
+    <text x="${(xp - 4).toFixed(1)}" y="11" text-anchor="end" fill="#f2b233" font-size="11" font-family="Plex Mono, monospace">radar ${watTime(RAIN.pass_utc)}</text>
+    ${peak.t > PASS ? `<text x="${Math.min(W - 70, xk + 4).toFixed(1)}" y="${(y(peak.v) + 4).toFixed(1)}" fill="#9fb0c0" font-size="11" font-family="Plex Mono, monospace">peak ${watTime(new Date(peak.t).toISOString())}</text>` : ""}
+  </svg>
+  <figcaption>${before48.toFixed(0)} mm fell in the 48 hours before the satellite passed at ${watTime(RAIN.pass_utc)} WAT. The heaviest half hour (${peak.v.toFixed(1)} mm/h) came at ${watTime(new Date(peak.t).toISOString())} WAT, ${((peak.t - PASS) / 3600e3).toFixed(1)} hours <em>after</em> the picture. Bars after the pass are dimmed. Source: NASA IMERG satellite estimate, not a rain gauge.</figcaption>`;
+}
+
+// ---------- story and evidence ----------
+document.getElementById("loading").textContent = "Building the city: " + fmt(window.TWIN_BUILDINGS.features.length + (window.TWIN_BUILDINGS_OB?.features.length || 0)) + " footprints, " + fmt(window.TWIN_ROADS.features.length) + " roads…";
+const EV = ITEMS[IDX[S.event_item]];
+const CTRL = S.control_items.map(id => ITEMS[IDX[id]]);
+document.getElementById("lead").textContent = "At " + watTime(EV.observed_at_utc) + " on " + watDayLong(EV) + ", a radar satellite passed over Lekki after two days of rain.";
+document.getElementById("rain").innerHTML = rainChart();
+
+function renderHero() {
+  const A = ITEMS[IDX[state.a]], isEvent = A.item_id === S.event_item;
+  document.getElementById("hero-title").textContent = "Lekki, " + watTime(A.observed_at_utc);
+  document.getElementById("hero-date").innerHTML = `${esc(watDayLong(A))} <span>in Lagos, Nigeria</span>`;
+  document.getElementById("hero-big").textContent = testShare(A).toFixed(1) + "%";
+  document.getElementById("hero-what").innerHTML = `of observed land in the eastern test area showed <em class="glow">radar brightening</em>${isEvent ? ", on the morning of the flood" : ""}.`;
+  document.getElementById("hero-vs").innerHTML = isEvent
+    ? `On two September comparison days (one with a similar 48-hour rain total, one relatively dry) the same rules found <strong>${CTRL.map(c => testShare(c).toFixed(1) + "%").join(" and ")}</strong>. ${fmt(A.buildings_osm.buildings_overlapping)} mapped buildings sat on the signal.`
+    : `${esc(roleName(A))}. The flood morning was <strong>${testShare(EV).toFixed(1)}%</strong>. ${fmt(A.buildings_osm.buildings_overlapping)} mapped buildings sat on the signal.`;
+}
+function renderTimeline() {
+  const k = BYDATE.findIndex(it => it.item_id === state.a);
+  document.getElementById("timeline").innerHTML = `<span class="fill" style="width:calc(${(100 * k / BYDATE.length).toFixed(2)}% + 0px)"></span>` +
+    BYDATE.map(it => `<li><button data-a="${esc(it.item_id)}" aria-pressed="${state.a === it.item_id}" aria-label="${esc(roleName(it))}, ${esc(watDayLong(it))}, ${testShare(it).toFixed(1)}% of test-half land brightened">
+      <span class="dot"></span><span class="lbl">${esc(watShort(it))}<small>${esc(roleShort(it))}, ${testShare(it).toFixed(1)}%</small></span></button></li>`).join("");
+}
+function renderStats() {
+  const A = ITEMS[IDX[state.a]];
+  document.getElementById("stats").innerHTML = `
+    ${A.role === "newer observation" ? `<dt style="grid-column:1/-1;color:var(--text)">A later pass found by the refresh of 13 Dec 2026, processed with the unchanged rules (run ${esc(A.twin_run_id)}). Rain in the 48 hours before: ${A.rain_48h_mm == null ? "not fetched" : A.rain_48h_mm + " mm"} (NASA IMERG estimate; the flood morning had 48 mm).</dt>` : ""}
+    <dt>Mapped buildings touching the signal<small>OpenStreetMap, mapped after the event</small></dt><dd>${fmt(A.buildings_osm.buildings_overlapping)}<small>of ${fmt(A.buildings_osm.buildings_in_window)}</small></dd>
+    <dt>Same, second building map<small>Google Open Buildings, confidence 0.75 or more</small></dt><dd>${fmt(A.buildings_open_buildings.overlapping)}<small>of ${fmt(A.buildings_open_buildings.in_window)}</small></dd>
+    <dt>Road length under the signal<small>bridges left out; not "impassable"</small></dt><dd>${(A.roads.surface_m_in_signal / 1000).toFixed(1)} km<small>of ${(A.roads.surface_m_in_window / 1000).toFixed(0)} km</small></dd>
+    <dt>Modelled residents in those 100 m cells<small>WorldPop 2026 estimate; not people affected</small></dt><dd>${A.population ? fmt(A.population.in_signal_cells) + "<small>of " + fmt(A.population.window_total) + "</small>" : "not computed<small>newer scene</small>"}</dd>
+    <dt>Whole square, share of observed land<small>${fmt(A.accounting.whole.observed_land)} land cells of 10 m</small></dt><dd>${landShare(A).toFixed(1)}%</dd>`;
+}
+function renderControls() {
+  document.getElementById("btn-compare").textContent = state.compare ? "Back to one map" : "Show side by side";
+  document.getElementById("btn-compare").setAttribute("aria-pressed", String(state.compare));
+  document.getElementById("sel-b").innerHTML = BYDATE.map(it => `<option value="${esc(it.item_id)}" ${it.item_id === state.b ? "selected" : ""}>${esc(watShort(it))}, ${esc(roleName(it))}</option>`).join("");
+  document.getElementById("sel-exag").innerHTML = [1, 3, 10, 20].map(v => `<option value="${v}" ${v === state.exag ? "selected" : ""}>${v}×</option>`).join("");
+  document.getElementById("v2d").setAttribute("aria-pressed", String(state.view === "2d"));
+  document.getElementById("v3d").setAttribute("aria-pressed", String(state.view === "3d"));
+  document.getElementById("view-note").innerHTML = `Ground: Copernicus surface model (includes roofs and trees), ${S.terrain.window_min_m.toFixed(0)}–${S.terrain.window_max_m.toFixed(0)} m. Building heights: mapped floors × 3 m, else 6 m. Satellite ground image is Esri World Imagery, not from the flood day; the dusk colouring is styling.` +
+    (state.exag > 1 ? ` <strong>Heights exaggerated ${state.exag}× for display.</strong>` : "") +
+    (isHttp ? "" : " Terrain needs a local web server (see README); buildings still show.");
+  document.getElementById("nav-story").toggleAttribute("aria-current", !state.drawer);
+  document.getElementById("nav-explore").toggleAttribute("aria-current", state.drawer);
+  if (state.drawer) document.getElementById("nav-explore").setAttribute("aria-current", "page"); else document.getElementById("nav-story").setAttribute("aria-current", "page");
+}
+function renderNumbers() {
+  const A = ITEMS[IDX[state.a]], B = ITEMS[IDX[state.b]];
+  const row = (label, f, src) => `<tr><th scope="row">${label}<div class="src">${src}</div></th><td class="n">${f(A)}</td><td class="n">${f(B)}</td></tr>`;
+  const w = it => it.accounting.whole, t = it => it.accounting["test (east)"];
+  document.getElementById("numbers").innerHTML = `<table><thead><tr><th></th><th>${esc(watDay(A))}</th><th>${esc(watDay(B))}</th></tr></thead><tbody>
+  ${row("Brightening ÷ observed land", a => pct(w(a)["n:land got louder"], w(a).observed_land, 2), "land = never water in 38 years (JRC) and seen on both dates")}
+  ${row("… east test half only", a => pct(t(a)["n:land got louder"], t(a).observed_land, 2), "threshold numbers set without this half")}
+  ${row("… ÷ all cells (V1 convention)", a => pct(w(a)["n:land got louder"], w(a).all_pixels, 2), "includes lagoon water, which cannot brighten under the rules")}
+  ${row("Brightening area", a => (w(a)["n:land got louder"] * w(a).pixel_area_m2 / 1e6).toFixed(2) + " km²", "10 m cells")}
+  ${row("OSM buildings, ≥ 25% of footprint", a => fmt(a.buildings_osm.buildings_overlap_ge_25pct), "stricter threshold")}
+  ${row("Range over 9 rule settings", a => a.sensitivity ? (100 * a.sensitivity.land_share_min).toFixed(1) + "–" + (100 * a.sensitivity.land_share_max).toFixed(1) + "%" : "not run", "smoothing 3/5/7 px × change 3.0/3.5/4.0 dB")}
+  ${row("OSM buildings if map shifted 10 m", a => a.shift ? fmt(a.shift.osm_bldg_min) + "–" + fmt(a.shift.osm_bldg_max) : "not run", "signal moved one cell N/S/E/W")}
+  </tbody></table><p class="src">Left column: the morning on the timeline. Right column: the comparison morning. Every share has its numerator and denominator in the downloads.</p>
+  <h2>Every radar morning</h2><table><thead><tr><th>Date (WAT)</th><th>Role</th><th>Land share</th><th>OSM bldgs</th><th>Road km</th></tr></thead><tbody>` +
+    BYDATE.map(it => `<tr><td>${esc(it.observed_at_wat)}</td><td>${esc(roleName(it))}</td><td class="n">${landShare(it).toFixed(2)}%</td><td class="n">${fmt(it.buildings_osm.buildings_overlapping)}</td><td class="n">${(it.roads.surface_m_in_signal / 1000).toFixed(1)}</td></tr>`).join("") + "</tbody></table>";
+}
+function renderSure() {
+  const s = EV.sensitivity;
+  document.getElementById("sure").innerHTML = `<ul class="plain">
+    <li><strong>Test half.</strong> The two threshold numbers came from a recorded search on the west half, using the two comparison days, then were applied once to the east half. The smoothing window was chosen by looking at the whole area; under every window tried the flood morning stays 6–15 times the comparison days.</li>
+    <li><strong>Nine rule settings.</strong> The flood-morning land share ranges ${s ? (100 * s.land_share_min).toFixed(1) + "–" + (100 * s.land_share_max).toFixed(1) + "%" : "n/a"}; under every setting it stays at least 5 times the comparison days.</li>
+    <li><strong>Map position.</strong> Moving the signal 10 m in any direction changes the building count by 2% or less.</li>
+    <li><strong>Two building maps.</strong> OpenStreetMap holds about ${Math.round(100 * S.completeness.count_ratio_osm_to_ob)}% as many buildings as Google Open Buildings here, so OSM counts are a floor.</li>
+    <li><strong>Reference after the event.</strong> Each morning is compared with an August 2026 median, which for the June and July mornings comes later: a retrospective view, not a forecast.</li>
+    <li><strong>No water model yet.</strong> There is no accurate ground survey, drain map or lagoon level for Lekki, so no flood depths are shown (docs/twin/MODEL-GATE.md).</li>
+    <li>Schools and clinics are too sparsely mapped here to report: shown as unavailable, not zero.</li></ul>`;
+}
+const SIMNAMES = { "S1": "S1: 100 mm evenly over 6 hours, lagoon edge at 0 m", "S2": "S2: as S1 with the lagoon edge 0.5 m higher",
+  "S1-n005": "S1 with rougher ground (Manning n 0.05)", "S1-rain50": "S1 with half the rain (50 mm)", "S1-100m": "S1 on a coarser 100 m grid", "S1-20m": "S1 on a finer 20 m grid" };
+function simData() { const E = window.TWIN_SIM?.scenarios[state.sim]; if (!E) return null;
+  if (state.simT !== "peak" && E.slices && E.slices[+state.simT]) return { fc: E.slices[+state.simT].fc, when: "hour " + E.slices[+state.simT].t_h };
+  return { fc: E.peak, when: "highest water at any time" }; }
+function renderSim() {
+  const SIM = window.TWIN_SIM, el = document.getElementById("sim");
+  if (!SIM) { el.innerHTML = '<p class="note">No scenario outputs in this release.</p>'; return; }
+  const E = SIM.scenarios[state.sim], L = E?.ledger;
+  el.innerHTML = `<p class="note" style="color:var(--text-muted);font-size:var(--fs-s)">A made-up storm poured on today's ground surface by a 2D flood model (ANUGA). It is <strong>not</strong> what happened on 30 June: the ground model includes rooftops, there are no drains and no soaking into soil, and the lagoon level is assumed.</p>
+    <div class="controls" style="margin-top:12px"><label class="inline">Scenario <select id="sel-sim"><option value="">Off (radar only)</option>${Object.keys(SIM.scenarios).map(n => `<option value="${esc(n)}" ${n === state.sim ? "selected" : ""}>${esc(SIMNAMES[n] || n)}</option>`).join("")}</select></label></div>
+    ${E ? `${E.slices ? `<label class="row" style="flex-direction:column;align-items:stretch;margin-top:12px">Time since rain began: <span class="mono" id="sim-t-lbl">${state.simT === "peak" ? "peak (highest water at any time)" : "hour " + E.slices[+state.simT].t_h}</span>
+      <input type="range" id="sim-t" min="0" max="${E.slices.length}" step="1" value="${state.simT === "peak" ? E.slices.length : state.simT}" aria-label="Hour of the hypothetical storm; far right shows the peak"></label>` : ""}
+      <div class="row"><span class="key k-d1"></span>10–30 cm <span class="key k-d2"></span>30–60 cm <span class="key k-d3"></span>over 60 cm</div>
+      <dl class="stats" style="margin-top:12px">
+        <dt>Land with 10 cm or more at peak<small>${esc(L.cell_m)} m model cells</small></dt><dd>${(100 * L["land_share_peak_ge_0.10m"]).toFixed(1)}%</dd>
+        <dt>Rain poured on the square</dt><dd>${(L.rain_in_m3 / 1e6).toFixed(2)} Mm³</dd>
+        <dt>Flowed out to lagoon and sea</dt><dd>${(-L.boundary_net_m3 / 1e6).toFixed(2)} Mm³</dd>
+        <dt>Water budget error<small>in = stored + out</small></dt><dd>${L.residual_frac_of_supply < 1e-6 ? "< 0.0001%" : (100 * L.residual_frac_of_supply).toFixed(4) + "%"}</dd>
+      </dl>` : ""}
+    <p class="note">Same storm, different assumptions (rougher ground, higher lagoon, coarser grid) moves the wet share by about 3 points. Where the model collects water barely matches where the radar brightened (about 11% of model-wet land had radar brightening, against 9.4% across all land): the model is a what-if, not an explanation of the signal. Ticket C2, run ${esc(SIM.run_id)}.</p>`;
+}
+function renderSimLabel() {
+  const el = document.getElementById("simlabel"), d = simData();
+  el.hidden = !d;
+  if (d) el.innerHTML = `<b>Hypothetical storm</b>${esc(SIMNAMES[state.sim] || state.sim)}, ${esc(d.when)}.<span class="sep">Radar morning shown separately: ${esc(watDay(ITEMS[IDX[state.a]]))}, ${esc(watTime(ITEMS[IDX[state.a]].observed_at_utc))} WAT.</span>`;
+}
+function renderLayers() {
+  document.getElementById("layers").innerHTML = ["signal:Radar brightening", "water:Permanent water", "buildings:Buildings (OSM)", "ob:Buildings detected by AI, not in OSM (Google Open Buildings)", "roads:Vehicle roads (OSM)", "imagery:Satellite ground image (Esri, not from the flood day)", "unconfirmed:Footprints not confirmed by 2026 radar and Sentinel-2 (flat outlines; a hand check found about half are real buildings)"]
+    .map(s => { const [k, l] = s.split(":"); return `<label class="row"><input type="checkbox" data-layer="${k}" ${state.layers[k] ? "checked" : ""}> ${l}</label>`; }).join("");
+}
+function renderDownloads() {
+  const f = ["a1_metrics.csv", "b1_exposure_summary.csv", "b1_metrics.csv", "b2_sensitivity.csv", "b2_shift_test.csv", "b2_population.csv", "b2_buildings_two_sources.csv", "b2_terrain_bins.csv", "b2_DATA_GAPS.md", "b1_demo_building.json", "c1_imerg_rain.csv"];
+  document.getElementById("downloads").innerHTML = `<ul class="plain">${f.map(x => `<li><a href="data/downloads/${x}" download>${x}</a></li>`).join("")}</ul>
+    <p class="src">${S.attribution.map(esc).join(". ")}. Buildings and roads mapped ${esc(S.osm_date.slice(0, 10))}, after the event.</p>`;
+  document.getElementById("stamp").innerHTML = `<span class="mono">Runs ${esc(Object.values(S.runs).join(", "))}, code ${esc(S.code_commit || "?")}${S.dirty_diff_hash ? " (uncommitted changes)" : ""}. EPSG:32631, 10 m grid.</span>`;
+}
+
+// ---------- maps: real data, dusk styling ----------
+const bbox = (() => { const c = C.window.coordinates[0]; const xs = c.map(p => p[0]), ys = c.map(p => p[1]);
+  return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]]; })();
+const LIT = "#ffc247", SLATE = "#1d2631", OBC = "#2b3644";
+const lit = k => [">", ["coalesce", ["get", "o" + k], 0], 0];
+// ---------- 3D scene (T09/T10): deck.gl buildings with wireframe edges over MapLibre; amber = radar only ----------
+// Story look while the opening panel shows; holographic Explore look when the side panel is open.
+const DK = {
+  story:   { img: 0.34, sat: -0.45, bldFill: [16, 44, 68, 235], bldLine: [148, 200, 230, 150], obFill: [14, 36, 56, 190], obLine: [148, 200, 230, 70], road: "#F2F7FC",
+             sky: { "sky-color": "#0b2a47", "horizon-color": "#94ACC2", "fog-color": "#1d3a56", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.5, "fog-ground-blend": 0.35, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 10, 1, 13, 0] } },
+  explore: { img: 0.12, sat: -0.9, bldFill: [10, 34, 56, 170], bldLine: [69, 223, 255, 220], obFill: [8, 26, 44, 120], obLine: [69, 223, 255, 85], road: "#45DFFF",
+             sky: { "sky-color": "#030B16", "horizon-color": "#164568", "fog-color": "#071D32", "sky-horizon-blend": 0.4, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.5, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 10, 1, 13, 0] } }
+};
+const AMB = [255, 181, 46];
+const MAT = { ambient: 0.45, diffuse: 0.6, shininess: 48, specularColor: [69, 223, 255] };
+const look = () => state.drawer ? "explore" : "story";
+const deckOn = () => state.view === "2d" || state.exag === 1;   // above 1x the old terrain-following extrusions take over
+let scanY = -90;
+// Radar presence check (T11): footprints whose brightest August 2026 radar cell is darker than typical open ground
+// are not drawn as buildings; they can be shown as outlines.
+const NR = f => !!f.properties.nr;
+const BLD = { osm: (window.TWIN_BUILDINGS?.features || []).filter(f => !NR(f)), ob: (window.TWIN_BUILDINGS_OB?.features || []).filter(f => !NR(f)),
+              nr: (window.TWIN_BUILDINGS?.features || []).concat(window.TWIN_BUILDINGS_OB?.features || []).filter(NR) };                                                 // latitude above which the radar has been "read"
+for (const f of (window.TWIN_BUILDINGS?.features || []).concat(window.TWIN_BUILDINGS_OB?.features || [])) {
+  const g = f.geometry, ring = g.type === "Polygon" ? g.coordinates[0] : g.coordinates[0][0];
+  f.properties._cy = ring.reduce((a, c) => a + c[1], 0) / ring.length;
+}
+function deckLights() {
+  const st = look() === "story";
+  // Low light from the east-north-east, where the sun rises in late June (illustrative).
+  return [new deck.LightingEffect({
+    ambient: new deck.AmbientLight({ color: [242, 247, 252], intensity: st ? 0.75 : 0.6 }),
+    key: new deck.DirectionalLight({ color: st ? [230, 238, 248] : [69, 223, 255], intensity: st ? 1.2 : 0.8, direction: [-0.92, -0.39, -0.35] }),
+    fill: new deck.DirectionalLight({ color: [148, 172, 194], intensity: 0.5, direction: [0.6, 0.6, -0.5] })
+  })];
+}
+function deckLayers(which) {
+  const k = IDX[state[which]], c = DK[look()], ext = state.view === "3d", on = deckOn();
+  const sig = (SIG[state[which]].features || []).filter(f => f.properties.layer === "radar brightening");
+  const selId = state.selected?.kind === "building" ? state.selected.id : "";
+  const hit = f => (+f.properties["o" + k] || 0) > 0 && f.properties._cy >= scanY;
+  const trig = [look(), k, scanY, selId, ext];
+  const bl = (id, data, fill, line, hitFill, vis) => new deck.GeoJsonLayer({ id, data, visible: on && vis, extruded: ext, wireframe: ext, stroked: !ext, filled: true,
+    material: MAT, pickable: true, getElevation: f => f.properties.h, lineWidthMinPixels: 1,
+    getFillColor: f => hit(f) ? [...AMB, hitFill] : fill,
+    getLineColor: f => f.properties.id === selId ? [242, 247, 252, 255] : hit(f) ? [255, 214, 140, 255] : line,
+    updateTriggers: { getFillColor: trig, getLineColor: trig }, transitions: { getFillColor: dur(600), getLineColor: dur(600) } });
+  const out = [
+    new deck.GeoJsonLayer({ id: "d-signal", data: sig, visible: on && state.layers.signal, filled: true, stroked: true,
+      getFillColor: [...AMB, 70], getLineColor: [...AMB, 220], lineWidthMinPixels: 1.2,
+      extensions: [new deck.ClipExtension()], clipBounds: [bbox[0][0] - 0.01, scanY, bbox[1][0] + 0.01, bbox[1][1] + 0.01] }),
+    bl("d-ob", BLD.ob, c.obFill, c.obLine, 200, state.layers.ob),
+    bl("d-osm", BLD.osm, c.bldFill, c.bldLine, 225, state.layers.buildings),
+    new deck.GeoJsonLayer({ id: "d-nr", data: BLD.nr, visible: on && state.layers.unconfirmed, filled: false, stroked: true, pickable: true,
+      getLineColor: f => f.properties.id === selId ? [242, 247, 252, 255] : [148, 172, 194, 170], lineWidthMinPixels: 1, updateTriggers: { getLineColor: [selId] } })
+  ];
+  if (scanY > bbox[0][1] && scanY <= bbox[1][1]) {
+    // A radar image is built line by line as the satellite moves south; the scan line shows that order.
+    const p = [[bbox[0][0], scanY], [bbox[1][0], scanY]];
+    out.push(new deck.PathLayer({ id: "d-scan-glow", data: [p], getPath: d => d, getColor: [69, 223, 255, 60], widthUnits: "pixels", getWidth: 18 }));
+    out.push(new deck.PathLayer({ id: "d-scan", data: [p], getPath: d => d, getColor: [69, 223, 255, 240], widthUnits: "pixels", getWidth: 2 }));
+  }
+  return out;
+}
+function refreshDeck() {
+  for (const [which, m] of Object.entries(maps)) if (m && m._overlay) m._overlay.setProps({ layers: deckLayers(which), effects: deckLights() });
+}
+function tween(ms, fn) {
+  return new Promise(res => {
+    if (!dur(ms)) { fn(1); return res(); }
+    const t0 = performance.now();
+    const step = now => { const t = Math.min(1, (now - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(step) : res(); };
+    requestAnimationFrame(step);
+  });
+}
+function satTrack(t) {
+  // Illustrative descending ground track through Lekki, heading about 193 degrees; drawn, not orbit data.
+  const a = [5.38, 14.45], b = [2.15, 0.45];
+  return { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] } };
+}
+async function arrive(m) {
+  scanY = bbox[1][1] + 1; refreshDeck();
+  const cam = m.cameraForBounds(bbox, { padding: heroPadding() });
+  const D = 9000;
+  ["track", "sat", "sat-glow"].forEach(id => m.setLayoutProperty(id, "visibility", "visible"));
+  const sat = tween(D * 0.8, t => m.getSource("sat").setData(satTrack(0.15 + 0.4 * t)));
+  m.flyTo({ center: cam ? cam.center : m.getCenter(), zoom: (cam ? cam.zoom : 13) + 1.1, pitch: 66, bearing: -32, duration: D, curve: 1.5, essential: false });
+  await Promise.race([new Promise(r => m.once("moveend", r)), new Promise(r => setTimeout(r, D + 1500))]);
+  await sat;
+  ["track", "sat", "sat-glow"].forEach(id => m.setLayoutProperty(id, "visibility", "none"));
+  await tween(4000, t => { scanY = bbox[1][1] - (bbox[1][1] - bbox[0][1]) * t; refreshDeck(); });
+  scanY = -90; refreshDeck();
+}
+function style() {
+  const c = DK[look()];
+  return { version: 8, projection: { type: "globe" },
+    sources: { imagery: { type: "raster", tileSize: 256, maxzoom: 19, attribution: "Imagery: Esri, Maxar, Earthstar Geographics · Buildings and roads © OpenStreetMap contributors (ODbL) · Google Open Buildings v3 (CC BY 4.0) · Dynamic World (CC BY 4.0) · Radar: contains modified Copernicus Sentinel data 2026 · Rain: NASA GPM IMERG",
+                          tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"] },
+               track: { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[5.38, 14.45], [2.15, 0.45]] } } },
+               sat: { type: "geojson", data: satTrack(0.15) } },
+    sky: c.sky,
+    light: { anchor: "viewport", color: "#e3ebf7", intensity: 0.3, position: [1.5, 210, 32] },
+    layers: [
+      { id: "bg", type: "background", paint: { "background-color": "#070b10" } },
+      { id: "imagery", type: "raster", source: "imagery", paint: { "raster-saturation": c.sat, "raster-brightness-max": c.img, "raster-contrast": 0.12 } },
+      { id: "track", type: "line", source: "track", layout: { visibility: "none" }, paint: { "line-color": "#45DFFF", "line-opacity": 0.55, "line-width": 1.2, "line-dasharray": [3, 3] } },
+      { id: "sat-glow", type: "circle", source: "sat", layout: { visibility: "none" }, paint: { "circle-radius": 14, "circle-color": "#45DFFF", "circle-opacity": 0.18, "circle-blur": 0.8 } },
+      { id: "sat", type: "circle", source: "sat", layout: { visibility: "none" }, paint: { "circle-radius": 4, "circle-color": "#F2F7FC", "circle-stroke-color": "#45DFFF", "circle-stroke-width": 2 } }
+    ] };
+}
+function makeMap(el, which) {
+  const fromSpace = which === "a" && !reduced && state.view === "3d" && !arrived;
+  const m = new maplibregl.Map({ container: el, style: style(), ...(fromSpace ? { center: [4.2, 9.5], zoom: 2.3 } : { bounds: bbox, fitBoundsOptions: { padding: 40 } }),
+    maxPitch: 80, attributionControl: { compact: true }, hash: false });
+  m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+  m.on("load", () => {
+    if (isHttp) {
+      const t = new URL("data/terrain/", location.href).href + "{z}/{x}/{y}.png";
+      m.addSource("dem", { type: "raster-dem", tiles: [t], encoding: "terrarium", tileSize: 256, minzoom: 11, maxzoom: 15 });
+      m.addSource("dem-hs", { type: "raster-dem", tiles: [t], encoding: "terrarium", tileSize: 256, minzoom: 11, maxzoom: 15 });
+      m.addLayer({ id: "hillshade", type: "hillshade", source: "dem-hs", paint: { "hillshade-shadow-color": "#000000", "hillshade-highlight-color": "#3b4f63", "hillshade-accent-color": "#0a1016", "hillshade-exaggeration": 0.3 } });
+    }
+    const k = IDX[state[which]];
+    m.addSource("window", { type: "geojson", data: { type: "Feature", geometry: C.window, properties: {} } });
+    m.addSource("test", { type: "geojson", data: { type: "Feature", geometry: C.test_east, properties: {} } });
+    m.addSource("water", { type: "geojson", data: { type: "Feature", geometry: C.persistent_water, properties: {} } });
+    m.addSource("signal", { type: "geojson", data: SIG[state[which]] });
+    m.addSource("buildings", { type: "geojson", data: window.TWIN_BUILDINGS, promoteId: "id" });
+    m.addSource("roads", { type: "geojson", data: window.TWIN_ROADS, promoteId: "id" });
+    m.addSource("ob", { type: "geojson", data: window.TWIN_BUILDINGS_OB || { type: "FeatureCollection", features: [] }, promoteId: "id" });
+    m.addLayer({ id: "water", type: "fill", source: "water", paint: { "fill-color": "#071D32", "fill-opacity": 0.9 } });
+    m.addLayer({ id: "water-edge", type: "line", source: "water", paint: { "line-color": "#164568", "line-width": 1, "line-opacity": 0.9 } });
+    m.addLayer({ id: "signal", type: "fill", source: "signal", filter: ["==", ["get", "layer"], "radar brightening"], paint: { "fill-color": "#f2b233", "fill-opacity": 0.4 } });
+    m.addLayer({ id: "signal-edge", type: "line", source: "signal", filter: ["==", ["get", "layer"], "radar brightening"], paint: { "line-color": "#ffcf66", "line-width": 0.6, "line-opacity": 0.55 } });
+    m.addLayer({ id: "unobserved", type: "fill", source: "signal", filter: ["==", ["get", "layer"], "unobserved"], paint: { "fill-color": "#5b6673", "fill-opacity": 0.5 } });
+    // Roads drawn as street lighting: a soft halo under a thin core. Real OSM lines; on-signal roads in amber.
+    const roadCol = kk => ["case", [">", ["coalesce", ["get", "m" + kk], 0], 0], "#ffc247", "#f6d9a0"];
+    m.addLayer({ id: "roads-halo", type: "line", source: "roads", paint: { "line-color": roadCol(k), "line-opacity": 0.22, "line-blur": 4,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 2, 16, 10] } });
+    m.addLayer({ id: "roads", type: "line", source: "roads", paint: { "line-color": roadCol(k), "line-opacity": 0.75,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.4, 16, 1.8] } });
+    // Glow on the ground around buildings that sat on the signal.
+    m.addLayer({ id: "bld-glow", type: "line", source: "buildings", filter: lit(k), paint: { "line-color": "#ffb02e", "line-opacity": 0.55, "line-blur": 6,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 14] } });
+    m.addSource("sim", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    m.addLayer({ id: "sim", type: "fill", source: "sim", paint: { "fill-color": ["step", ["get", "lo"], "#4f8fe6", 0.3, "#2f6fd0", 0.6, "#1b4fae"],
+      "fill-opacity": ["step", ["get", "lo"], 0.5, 0.3, 0.65, 0.6, 0.8] } });
+    m.addLayer({ id: "ob-glow", type: "line", source: "ob", filter: lit(k), paint: { "line-color": "#ffb02e", "line-opacity": 0.45, "line-blur": 6,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 12] } });
+    m.addLayer({ id: "ob-flat", type: "line", source: "ob", minzoom: 13,
+      paint: { "line-color": ["case", lit(k), LIT, "#5b6b7c"], "line-width": ["case", lit(k), 1.2, 0.4], "line-dasharray": [2, 1] } });
+    m.addLayer({ id: "ob-3d", type: "fill-extrusion", source: "ob", layout: { visibility: "none" },
+      paint: { "fill-extrusion-color": ["case", lit(k), LIT, OBC], "fill-extrusion-height": ["get", "h"], "fill-extrusion-opacity": 0.95, "fill-extrusion-vertical-gradient": true } });
+    m.addLayer({ id: "bld-flat", type: "line", source: "buildings", minzoom: 13,
+      paint: { "line-color": ["case", lit(k), LIT, "#4a5b6d"], "line-width": ["case", lit(k), 1.4, 0.5] } });
+    m.addLayer({ id: "bld-3d", type: "fill-extrusion", source: "buildings", layout: { visibility: "none" },
+      paint: { "fill-extrusion-color": ["case", lit(k), LIT, SLATE], "fill-extrusion-height": ["get", "h"], "fill-extrusion-opacity": 0.95, "fill-extrusion-vertical-gradient": true } });
+    m.addLayer({ id: "sel", type: "line", source: "buildings", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#7cc4ff", "line-width": 3 } });
+    m.addLayer({ id: "test", type: "line", source: "test", paint: { "line-color": "#8fa0b2", "line-dasharray": [3, 3], "line-width": 0.8, "line-opacity": 0.7 } });
+    m.addLayer({ id: "window", type: "line", source: "window", paint: { "line-color": "#c9d4df", "line-width": 1.1, "line-opacity": 0.8 } });
+    for (const lyr of ["bld-flat", "bld-3d", "ob-flat", "ob-3d", "roads"]) {
+      m.on("click", lyr, e => select(e.features[0], lyr === "roads" ? "road" : "building"));
+      m.on("mouseenter", lyr, () => m.getCanvas().style.cursor = "pointer");
+      m.on("mouseleave", lyr, () => m.getCanvas().style.cursor = "");
+    }
+    m.on("mousemove", e => { document.getElementById("ro-a").textContent = e.lngLat.lat.toFixed(5) + "° N  " + e.lngLat.lng.toFixed(5) + "° E"; });
+    m.on("mouseout", () => { document.getElementById("ro-a").textContent = ""; });
+    m._overlay = new deck.MapboxOverlay({ interleaved: true, layers: [], effects: deckLights(),
+      onClick: info => { if (info.object && info.object.properties && info.object.properties.id) select(info.object, "building"); },
+      getCursor: ({ isHovering }) => isHovering ? "pointer" : "" });
+    m.addControl(m._overlay);
+    m._ready = true; document.getElementById("loading").hidden = true; apply(which === "a");
+  });
+  return m;
+}
+let maps = {}, arrived = false;
+function webglOk() { try { const c = document.createElement("canvas"); return !!c.getContext("webgl2"); } catch (e) { return false; } }
+function heroPadding() { return (state.drawer || state.compare || narrow) ? { left: 0, right: 0, top: 0, bottom: 0 } : { left: Math.min(innerWidth * 0.38, 620), right: 0, top: 0, bottom: 80 }; }
+function apply(intro) {
+  pushUrl();
+  document.body.classList.toggle("drawer-open", state.drawer);
+  document.body.classList.toggle("split", state.compare);
+  document.getElementById("drawer").setAttribute("aria-hidden", String(!state.drawer));
+  renderHero(); renderTimeline(); renderStats(); renderControls(); renderNumbers(); renderLayers(); renderSim(); renderSimLabel();
+  document.getElementById("wrap-b").hidden = !state.compare;
+  document.getElementById("stage").classList.toggle("split", state.compare);
+  document.getElementById("label-a").hidden = !state.compare;
+  for (const which of ["a", "b"]) {
+    const it = ITEMS[IDX[state[which]]];
+    document.getElementById("label-" + which).innerHTML = `<b>${esc(roleName(it))}</b>${esc(watDay(it))}, ${esc(watTime(it.observed_at_utc))} WAT`;
+    const m = maps[which]; if (!m || !m._ready) continue;
+    const k = IDX[state[which]];
+    m.getSource("signal").setData(SIG[state[which]]);
+    const sd = simData(); m.getSource("sim").setData(sd ? sd.fc : { type: "FeatureCollection", features: [] });
+    const ok = ["!", ["coalesce", ["get", "nr"], false]];
+    m.setFilter("bld-glow", ["all", lit(k), ok]); m.setFilter("ob-glow", ["all", lit(k), ok]);
+    m.setFilter("bld-3d", ok); m.setFilter("ob-3d", ok);
+    const unc = ["coalesce", ["get", "nr"], false];   // flat outlines only for footprints not drawn in 3D
+    m.setFilter("bld-flat", unc); m.setFilter("ob-flat", unc);
+    m.setPaintProperty("ob-flat", "line-color", ["case", lit(k), LIT, "#5b6b7c"]);
+    m.setPaintProperty("ob-flat", "line-width", ["case", lit(k), 1.2, 0.4]);
+    m.setPaintProperty("ob-3d", "fill-extrusion-color", ["case", lit(k), LIT, OBC]);
+    m.setPaintProperty("ob-3d", "fill-extrusion-height", ["*", ["get", "h"], state.exag]);
+    m.setPaintProperty("bld-flat", "line-color", ["case", lit(k), LIT, "#4a5b6d"]);
+    m.setPaintProperty("bld-flat", "line-width", ["case", lit(k), 1.4, 0.5]);
+    m.setPaintProperty("bld-3d", "fill-extrusion-color", ["case", lit(k), LIT, SLATE]);
+    m.setPaintProperty("bld-3d", "fill-extrusion-height", ["*", ["get", "h"], state.exag]);
+    const L = DK[look()];
+    m.setPaintProperty("imagery", "raster-brightness-max", L.img); m.setPaintProperty("imagery", "raster-saturation", L.sat); m.setSky(L.sky);
+    const rc = ["case", [">", ["coalesce", ["get", "m" + k], 0], 0], "#FFB52E", L.road];
+    m.setPaintProperty("roads", "line-opacity", 0.45); m.setPaintProperty("roads-halo", "line-opacity", 0.12);
+    m.setPaintProperty("roads", "line-color", rc); m.setPaintProperty("roads-halo", "line-color", rc);
+    const vis = (id, on) => m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+    const D = deckOn();
+    vis("signal", state.layers.signal && !D); vis("signal-edge", state.layers.signal && !D); vis("unobserved", state.layers.signal);
+    vis("water", state.layers.water); vis("water-edge", state.layers.water);
+    vis("roads", state.layers.roads); vis("roads-halo", state.layers.roads); vis("imagery", state.layers.imagery);
+    vis("bld-glow", state.layers.buildings && !D); vis("ob-glow", state.layers.ob && !D); vis("ob-flat", state.layers.ob && state.layers.unconfirmed && !D); vis("ob-3d", state.layers.ob && !D); vis("bld-flat", state.layers.buildings && state.layers.unconfirmed && !D); vis("bld-3d", state.layers.buildings && !D);
+    if (state.view === "3d") {
+      if (m.getSource("dem") && !D) m.setTerrain({ source: "dem", exaggeration: state.exag }); else m.setTerrain(null);
+      if (m.getPitch() < 30) {
+        // One slow arrival on first load (the only long animation); later toggles are quick.
+        const first = which === "a" && intro && !arrived;
+        if (first && m.getZoom() < 6) { arrived = true; arrive(m); continue; }
+        const cam = m.cameraForBounds(bbox, { padding: heroPadding() });
+        m.easeTo({ center: cam ? cam.center : m.getCenter(), zoom: (cam ? cam.zoom : m.getZoom()) + (first ? 1.1 : 0.6), pitch: 66, bearing: -32,
+                   duration: dur(first ? 3200 : 450), easing: t => 1 - Math.pow(1 - t, 3) });
+        if (first) arrived = true;
+      }
+    } else {
+      m.setTerrain(null);
+      if (m.getPitch() > 0) m.easeTo({ pitch: 0, bearing: 0, duration: dur(350) });
+    }
+    m.setFilter("sel", ["==", ["get", "id"], state.selected?.kind === "building" ? state.selected.id : ""]);
+    m.resize();
+  }
+  refreshDeck();
+  if (state.selected) renderInspector();
+}
+let lastTrigger = null;
+function select(f, kind) {
+  lastTrigger = document.activeElement;
+  state.selected = { kind, id: f.properties.id, props: f.properties };
+  apply(); document.getElementById("inspector").focus();
+}
+function renderInspector() {
+  const I = document.getElementById("inspector"), s = state.selected, p = s.props;
+  const isOb = p.src === "ob";
+  const osm = "https://www.openstreetmap.org/" + String(p.id).replace("osm:", "");
+  const perDate = BYDATE.map(it => { const k = IDX[it.item_id]; return s.kind === "building"
+    ? `<tr><td>${esc(watDay(it))}</td><td>${esc(roleName(it))}</td><td class="n">${(100 * (+p["o" + k] || 0)).toFixed(0)}%</td></tr>`
+    : `<tr><td>${esc(watDay(it))}</td><td>${esc(roleName(it))}</td><td class="n">${(+p["m" + k] || 0).toFixed(0)} of ${(+p.len_m).toFixed(0)} m</td></tr>`; }).join("");
+  I.hidden = false;
+  I.innerHTML = `<button class="close act" aria-label="Close details">Close</button>
+    <h2>${s.kind === "building" ? (isOb ? "A building detected by AI" : "A mapped building") : "A road segment"}</h2>
+    <dl class="facts">
+      ${isOb ? `<dt>Source</dt><dd>Google Open Buildings v3, traced by AI from satellite images (confidence ${esc(p.conf)})</dd><dt>Plus code</dt><dd class="mono">${esc(String(p.id).replace("ob:", ""))}</dd>`
+             : `<dt>OSM ID</dt><dd class="mono"><a href="${esc(osm)}" target="_blank" rel="noopener">${esc(p.id)}</a></dd>`}
+      ${s.kind === "building"
+        ? `<dt>Type</dt><dd>${esc(p.type)}</dd><dt>Footprint</dt><dd>${esc(p.area_m2)} m²${p.partial ? ", partly outside the square" : ""}</dd><dt>Height shown</dt><dd>${esc(p.h)} m (${esc(p.hs)})</dd>`
+        : `<dt>Name</dt><dd>${esc(p.name || "unnamed")}</dd><dt>Class</dt><dd>${esc(p.class)}${p.elevated ? ". Bridge or tunnel: radar sees the deck, so it is left out of totals" : ""}</dd>`}
+      ${s.kind === "building" && p.rp !== undefined ? `<dt>2026 evidence of a building</dt><dd>${p.nr ? "Not confirmed: at least one 2026 source shows no building here, so it is drawn as a flat outline, not in 3D. A hand check of 100 such footprints found about half were real buildings, so treat this as uncertain" : "Both 2026 sources agree"}. Radar (Aug 2026): brightest cell ${esc(p.rp)} dB, open ground about −11 dB. Sentinel-2 Dynamic World (Nov 2025 – Apr 2026): built-up ${p.dw == null ? "n/a" : Math.round(100 * p.dw) + "%"}, needs 30%.</dd>` : ""}
+      <dt>Mapped</dt><dd>${isOb ? "Open Buildings v3 (released 2023); shown to fill gaps, not added to the OSM counts" : "OpenStreetMap, " + esc(S.osm_date.slice(0, 10)) + " (after the event)"}</dd>
+    </dl>
+    <table><thead><tr><th>Morning</th><th></th><th class="n">${s.kind === "building" ? "Footprint on signal" : "On signal"}</th></tr></thead><tbody>${perDate}</tbody></table>
+    <p class="caveat">${s.kind === "building" ? "This footprint coincided with a radar signal. What actually happened to the building that day is unknown." : "Length under the signal does not mean the road was flooded or impassable."}</p>`;
+  I.querySelector(".close").onclick = closeInspector;
+}
+function closeInspector() {
+  state.selected = null; document.getElementById("inspector").hidden = true; apply();
+  if (lastTrigger && lastTrigger.focus) lastTrigger.focus();
+}
+function setDrawer(open) {
+  state.drawer = open; apply();
+  if (open) document.getElementById("drawer-close").focus(); else document.getElementById("cta").focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (state.selected) closeInspector(); else if (state.drawer) setDrawer(false);
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]");
+  if (b) { state.a = b.dataset.a; if (state.b === state.a) state.b = state.a === S.event_item ? S.control_items[0] : S.event_item; apply(); document.querySelector(`[data-a="${b.dataset.a}"]`)?.focus(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id !== "sim-t") return;
+  const E = window.TWIN_SIM.scenarios[state.sim]; const v = +e.target.value;
+  state.simT = v >= E.slices.length ? "peak" : String(v);
+  pushUrl(); renderSimLabel();
+  document.getElementById("sim-t-lbl").textContent = state.simT === "peak" ? "peak (highest water at any time)" : "hour " + E.slices[+state.simT].t_h;
+  const sd = simData(); for (const m of Object.values(maps)) if (m && m._ready) m.getSource("sim").setData(sd ? sd.fc : { type: "FeatureCollection", features: [] });
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "sel-sim") { state.sim = t.value; state.simT = "peak"; apply(); document.getElementById("sel-sim").focus(); }
+  if (t.id === "sel-b") { state.b = t.value; apply(); document.getElementById("sel-b").focus(); }
+  if (t.id === "sel-exag") { state.exag = +t.value; apply(); document.getElementById("sel-exag").focus(); }
+  if (t.dataset && t.dataset.layer) { state.layers[t.dataset.layer] = t.checked; apply(); document.querySelector(`[data-layer="${t.dataset.layer}"]`)?.focus(); }
+});
+document.getElementById("cta").onclick = () => setDrawer(true);
+document.getElementById("nav-explore").onclick = () => setDrawer(true);
+document.getElementById("nav-story").onclick = () => { state.compare = false; setDrawer(false); };
+document.getElementById("nav-sim").onclick = () => { if (!state.sim && window.TWIN_SIM) state.sim = "S1"; setDrawer(true); document.getElementById("sim-section").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }); };
+document.getElementById("drawer-close").onclick = () => setDrawer(false);
+document.getElementById("btn-compare").onclick = () => {
+  state.compare = !state.compare;
+  if (state.compare && state.b === state.a) state.b = S.control_items[0];
+  if (state.compare && !maps.b && maps.a) { maps.b = makeMap("map-b", "b"); linkMaps(); }
+  apply(); setTimeout(() => { maps.a?.resize(); maps.b?.resize(); }, 60);
+};
+document.getElementById("v2d").onclick = () => { state.view = "2d"; apply(); };
+// ---------- Rain sound: synthesised in the browser (no audio file, nothing downloaded), off until pressed ----------
+let rain = null;
+function makeRain() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(), sr = ctx.sampleRate, len = sr * 6;
+  const buf = ctx.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {            // steady wash: pink-ish noise
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527;
+      d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.06;
+    }
+    for (let n = 0; n < 900; n++) {              // individual drops: short decaying ticks at random times
+      const at = Math.floor(Math.random() * (len - 600)), amp = 0.05 + Math.random() * 0.18, f = 2000 + Math.random() * 4000;
+      for (let j = 0; j < 500; j++) d[at + j] += amp * Math.exp(-j / 60) * Math.sin(2 * Math.PI * f * j / sr);
+    }
+    for (let i = 0; i < 2000; i++) { const k = i / 2000; d[i] = d[i] * k + d[len - 2000 + i] * (1 - k); }   // seamless loop
+  }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200;
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180;
+  const g = ctx.createGain(); g.gain.value = 0;
+  src.connect(hp).connect(lp).connect(g).connect(ctx.destination); src.start();
+  return { ctx, g, on: false };
+}
+document.getElementById("sound").onclick = () => {
+  if (!rain) rain = makeRain();
+  rain.on = !rain.on;
+  if (rain.ctx.state === "suspended") rain.ctx.resume();
+  rain.g.gain.setTargetAtTime(rain.on ? 0.5 : 0, rain.ctx.currentTime, 0.6);
+  document.getElementById("sound").setAttribute("aria-pressed", String(rain.on));
+};
+document.getElementById("v3d").onclick = () => { state.view = "3d"; apply(); };
+renderSure(); renderDownloads();
+
+function linkMaps() {
+  let syncing = false;
+  const sync = (src, dst) => src.on("move", () => { if (syncing || !state.compare) return; syncing = true;
+    dst.jumpTo({ center: src.getCenter(), zoom: src.getZoom(), bearing: src.getBearing(), pitch: src.getPitch() }); syncing = false; });
+  sync(maps.a, maps.b); sync(maps.b, maps.a);
+}
+if (!window.maplibregl || !window.deck || !webglOk()) {
+  document.getElementById("stage").hidden = true;
+  const F = document.getElementById("fallback"); F.hidden = false;
+  F.innerHTML = `<div class="caveat"><strong>The 3D map is unavailable</strong> (${window.maplibregl ? "this browser has no WebGL" : "the map library could not load; are you offline?"}). The story, numbers and downloads still work.</div>
+    <h2>One building, flood morning and a comparison day</h2>
+    <p><img src="data/downloads/crop_${esc(S.event_item)}.svg" alt="Crop around one commercial building on the flood morning: its footprint lies inside radar brightening"> <img src="data/downloads/crop_${esc(S.control_items[0])}.svg" alt="The same crop on the wet control day: no brightening"></p>`;
+  apply();
+} else {
+  maps.a = makeMap("map-a", "a");
+  if (state.compare) { maps.b = makeMap("map-b", "b"); linkMaps(); }
+  apply();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+date,VV_threshold_db,VV_louder_pct,VV_median_change_db,VH_threshold_db,VH_louder_pct,VH_median_change_db,VV_ratio_to_worst_control,VH_ratio_to_worst_control
+30 Jun (flood morning),3.5,9.84,1.17,3.0,4.0,0.53,12.0,4.8
+12 Jul (next heavy rain),3.5,9.22,1.12,3.0,3.52,0.6,11.2,4.2
+10 Sep (wet comparison),3.5,0.76,0.25,3.0,0.84,0.25,0.9,1.0
+22 Sep (relatively dry comparison),3.5,0.82,0.04,3.0,0.77,0.03,1.0,0.9
+4 Oct,3.5,0.58,-0.25,3.0,0.36,-0.19,0.7,0.4
+16 Oct,3.5,0.95,0.07,3.0,0.85,0.1,1.2,1.0
+28 Oct,3.5,4.11,0.58,3.0,3.73,0.53,5.0,4.4
+9 Nov,3.5,0.79,-0.27,3.0,0.6,-0.14,1.0,0.7
+21 Nov,3.5,0.79,-0.14,3.0,0.6,-0.09,1.0,0.7
+3 Dec,3.5,0.98,-0.13,3.0,1.11,-0.06,1.2,1.3

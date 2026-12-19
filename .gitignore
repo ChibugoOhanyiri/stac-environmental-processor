@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+data/raw/
+data/cache/
+outputs
+checkpoints/
+*.pt
+node_modules/
+twin-work/
+Lekki-STAC-Engineering-Kit.zip
+.venv-model/

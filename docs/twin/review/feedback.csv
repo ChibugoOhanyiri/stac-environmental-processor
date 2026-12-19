@@ -1,0 +1,6 @@
+key,decision,note,reviewer,date_utc
+scene:S1D_IW_GRDH_DV_20260618T052918_20260618T052940_003286_005C0A,reject,"18 June is before the event and outside the case window; recorded, not processed",Claude (AI) for Chibugo,2026-12-13T17:30:00Z
+scene:S1D_IW_GRDH_DV_20260630T052917_20260630T052946_003461_0061CA,accept,"Same acquisition as the V1 flood Item (processed from the Earth Engine copy); the CDSE product version differs. Historic case kept unchanged, not silently reprocessed",Claude (AI) for Chibugo,2026-12-13T17:30:00Z
+scene:S1D_IW_GRDH_DV_20260712T052918_20260712T052947_003636_0067B4,accept,"Same acquisition as the V1 follow-up Item (Earth Engine copy); CDSE version differs. Kept unchanged",Claude (AI) for Chibugo,2026-12-13T17:30:00Z
+unusual:lekki-5km-2026-10-28-newer,defer,"No dated photos or reports available to check; reported in RESULTS as a rain-linked rise, not a flood",Claude (AI) for Chibugo,2026-12-13T17:30:00Z
+buildings:unconfirmed-on-flood-signal,accept,"Reported separately in LIMITATIONS and RESULTS (T12); headline counts kept as mapped",Claude (AI) for Chibugo,2026-12-13T17:30:00Z

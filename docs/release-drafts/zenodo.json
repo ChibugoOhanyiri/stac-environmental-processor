@@ -1,0 +1,10 @@
+{
+  "_draft_note": "DRAFT 2026-12-12, not active. Becomes .zenodo.json in the repository root only if Chibugo decides to archive on Zenodo. Remove this key and check every field first.",
+  "title": "STAC Environmental Processor: Sentinel-1 radar evidence for the Lagos (Lekki) flood of 30 June 2026",
+  "upload_type": "software",
+  "creators": [{"name": "Ohanyiri, Chibugo"}],
+  "description": "Reproducible pipeline that finds Sentinel-1 radar scenes for a reported flood, prepares them the same way every time, records results as a STAC catalogue with receipts, and compares the flood morning with control days. Measured surface change consistent with the reported flood; not a validated flood-extent map. Built with AI assistance (Claude, Anthropic) under the author's direction.",
+  "keywords": ["Sentinel-1", "SAR", "STAC", "flood", "Lagos", "remote sensing"],
+  "license": "MIT",
+  "notes": "Contains modified Copernicus Sentinel data (2026). Third-party data keep their own licences: see docs/twin/SOURCES.csv."
+}

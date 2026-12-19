@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 630" width="480" height="630" font-family="sans-serif" font-size="11">
+<title>lekki-5km-2026-07-12-after · 2026-07-12 06:29 WAT · osm:way/316981819 (red) · © OSM contributors</title>
+<defs><pattern id="amber" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f2b233"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8a5a00" stroke-width="2"/></pattern><pattern id="grey" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#ddd"/><circle cx="2.5" cy="2.5" r="1" fill="#777"/></pattern></defs>
+<rect width="480.0" height="480.0" fill="#f4f4f4"/>
+<rect x="219.9" y="95.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="95.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="-20.1" y="135.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="99.9" y="135.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="139.9" y="135.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="179.9" y="135.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="219.9" y="135.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="135.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="299.9" y="135.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="99.9" y="175.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="139.9" y="175.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="179.9" y="175.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="219.9" y="175.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="175.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="299.9" y="175.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="99.9" y="215.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="139.9" y="215.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="179.9" y="215.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="219.9" y="215.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="215.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="299.9" y="215.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="139.9" y="255.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="179.9" y="255.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="219.9" y="255.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="255.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="299.9" y="255.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="139.9" y="295.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="179.9" y="295.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="219.9" y="295.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="295.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="299.9" y="295.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="99.9" y="335.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="139.9" y="335.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="179.9" y="335.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="219.9" y="335.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="335.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="299.9" y="335.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="339.9" y="335.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="99.9" y="375.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="139.9" y="375.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="179.9" y="375.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="219.9" y="375.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="375.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="299.9" y="375.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="339.9" y="375.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="99.9" y="415.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="139.9" y="415.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="179.9" y="415.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="219.9" y="415.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="415.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="299.9" y="415.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="339.9" y="415.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="379.9" y="415.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="419.9" y="415.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="99.9" y="455.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="139.9" y="455.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="179.9" y="455.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="219.9" y="455.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="259.9" y="455.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="299.9" y="455.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="339.9" y="455.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="379.9" y="455.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<rect x="419.9" y="455.8" width="40.0" height="40.0" fill="url(#amber)"/>
+<polygon points="650.5,27.9 671.6,92.4 735.8,73.6 710.7,2.2 650.5,27.9" fill="none" stroke="#222" stroke-width="1"><title>osm:way/304931122</title></polygon>
+<polygon points="547.5,169.6 583.4,264.3 684.3,220.7 669.4,184.1 723.4,163.8 705.3,107.1 547.5,169.6" fill="none" stroke="#222" stroke-width="1"><title>osm:way/304931123</title></polygon>
+<polygon points="-91.8,239.6 -94.6,205.0 -9.5,198.2 5.7,384.7 -79.5,391.6 -81.8,363.4 -207.0,373.4 -208.4,353.9 -227.4,355.3 -234.1,271.4 -215.1,270.1 -216.6,250.5 -91.8,239.6" fill="none" stroke="#222" stroke-width="1"><title>osm:way/304931160</title></polygon>
+<polygon points="-80.1,756.8 -93.3,475.0 32.8,469.7 45.7,750.0 8.5,754.9 0.1,556.3 -48.5,557.4 -42.4,754.0 -80.1,756.8" fill="none" stroke="#222" stroke-width="1"><title>osm:way/304931161</title></polygon>
+<polygon points="-191.6,459.8 -135.2,454.9 -121.3,611.5 -144.5,613.6 -155.4,491.2 -165.4,492.0 -141.7,758.8 -164.8,760.8 -191.6,459.8" fill="none" stroke="#222" stroke-width="1"><title>osm:way/304931162</title></polygon>
+<polygon points="-274.0,608.4 -261.1,580.5 -244.0,577.9 -246.6,560.9 -213.5,556.0 -177.0,800.7 -217.9,806.7 -245.3,776.6 -274.0,608.4" fill="none" stroke="#222" stroke-width="1"><title>osm:way/304931163</title></polygon>
+<polygon points="50.0,481.2 158.9,480.3 159.7,588.5 50.9,589.3 50.0,481.2" fill="none" stroke="#222" stroke-width="1"><title>osm:way/314673766</title></polygon>
+<polygon points="166.1,-412.6 278.5,-417.8 281.3,-358.5 168.9,-353.3 166.1,-412.6" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981812</title></polygon>
+<polygon points="162.7,-334.7 273.5,-339.5 276.0,-281.0 165.3,-276.3 162.7,-334.7" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981813</title></polygon>
+<polygon points="23.2,-312.8 151.0,-316.8 152.8,-260.7 25.0,-256.8 23.2,-312.8" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981814</title></polygon>
+<polygon points="192.2,-79.7 312.9,-83.9 317.9,57.4 197.2,61.7 192.2,-79.7" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981815</title></polygon>
+<polygon points="32.9,-91.2 167.0,-95.1 171.0,41.1 37.1,45.1 32.9,-91.2" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981816</title></polygon>
+<polygon points="-143.8,-292.7 -65.3,-301.4 -50.2,-167.2 -128.7,-158.4 -143.8,-292.7" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981817</title></polygon>
+<polygon points="-288.3,-84.0 -140.4,-99.2 -127.2,27.6 -275.2,42.8 -288.3,-84.0" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981818</title></polygon>
+<polygon points="196.4,103.3 272.9,100.3 283.6,376.7 207.1,379.6 206.5,363.8 203.4,285.1 196.4,103.3" fill="none" stroke="#c00" stroke-width="2.5"><title>osm:way/316981819</title></polygon>
+<polygon points="32.3,165.7 80.1,163.7 87.4,334.9 39.6,337.0 32.3,165.7" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981820</title></polygon>
+<polygon points="203.4,285.1 157.4,340.3 206.5,363.8 203.4,285.1" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981821</title></polygon>
+<polygon points="91.5,352.6 165.0,351.2 166.5,426.9 92.9,428.3 91.5,352.6" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981822</title></polygon>
+<polygon points="50.4,353.6 84.7,352.6 88.0,465.8 53.7,466.8 50.4,353.6" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981823</title></polygon>
+<polygon points="-214.7,-284.4 -172.4,-290.0 -151.9,-135.6 -194.1,-130.1 -214.7,-284.4" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981831</title></polygon>
+<polygon points="-320.3,154.8 -153.6,134.0 -147.6,181.8 -314.3,202.6 -320.3,154.8" fill="none" stroke="#222" stroke-width="1"><title>osm:way/316981836</title></polygon>
+<polygon points="-258.1,241.3 -234.1,271.4 -215.1,270.1 -216.6,250.5 -258.1,241.3" fill="none" stroke="#222" stroke-width="1"><title>osm:way/796421425</title></polygon>
+<polygon points="-227.4,355.3 -248.5,364.2 -207.0,373.4 -208.4,353.9 -227.4,355.3" fill="none" stroke="#222" stroke-width="1"><title>osm:way/796421426</title></polygon>
+<rect x="0" y="480.0" width="480.0" height="150" fill="#fff"/>
+<line x1="8" y1="494.0" x2="208.0" y2="494.0" stroke="#000" stroke-width="3"/>
+<text x="212.0" y="498.0">50 m</text>
+<text x="8" y="514.0" font-size="10">lekki-5km-2026-07-12-after · 2026-07-12 06:29 WAT · osm:way/316981819 (red) · © OSM contributors</text>
+<rect x="8" y="524.0" width="12" height="12" fill="url(#amber)" stroke="#555"/><text x="24" y="534.0" font-size="10">radar brightening (amber hatch)</text>
+<rect x="8" y="542.0" width="12" height="12" fill="#3b6fd1" stroke="#555"/><text x="24" y="552.0" font-size="10">persistent water (JRC)</text>
+<rect x="8" y="560.0" width="12" height="12" fill="#c9c9c9" stroke="#555"/><text x="24" y="570.0" font-size="10">ambiguous change</text>
+<rect x="8" y="578.0" width="12" height="12" fill="url(#grey)" stroke="#555"/><text x="24" y="588.0" font-size="10">unobserved (grey stipple)</text>
+<text x="8" y="610.0" font-size="11">Red outline = selected building. Overlap with a radar signal does not show the building flooded.</text>
+</svg>

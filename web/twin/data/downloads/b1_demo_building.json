@@ -1,0 +1,31 @@
+{
+  "feature_id": "osm:way/316981819",
+  "osm_url": "https://www.openstreetmap.org/way/316981819",
+  "centroid_lonlat": [
+    3.526819250109894,
+    6.4409985175288
+  ],
+  "footprint_m2": 1323.8058455865034,
+  "by_item": {
+    "lekki-5km-2026-06-30-flood": {
+      "observed_at_wat": "2026-06-30 06:29 WAT",
+      "overlap_m2": 1323.8058455865032,
+      "overlap_fraction": 1.0
+    },
+    "lekki-5km-2026-07-12-after": {
+      "observed_at_wat": "2026-07-12 06:29 WAT",
+      "overlap_m2": 1276.5894025539098,
+      "overlap_fraction": 0.9643328036433663
+    },
+    "lekki-5km-2026-09-10-control-wet": {
+      "observed_at_wat": "2026-09-10 06:29 WAT",
+      "overlap_m2": 0.0,
+      "overlap_fraction": 0.0
+    },
+    "lekki-5km-2026-09-22-control-dry": {
+      "observed_at_wat": "2026-09-22 06:29 WAT",
+      "overlap_m2": 0.0,
+      "overlap_fraction": 0.0
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "source_id": "worldpop-nga-2026-cn-100m-r2025a",
+  "provider": "WorldPop (University of Southampton), Global2 R2025A",
+  "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2026/NGA/v1/100m/constrained/nga_pop_2026_CN_100m_R2025A_v1.tif",
+  "version": "R2025A v1, year 2026 (modelled projection, constrained to built settlement)",
+  "license": "CC BY 4.0",
+  "attribution": "WorldPop (www.worldpop.org), Global2 R2025A",
+  "units": "people per cell (count)",
+  "datum": "WGS84",
+  "resolution": "3 arc-second (~100 m)",
+  "quality": "modelled estimate, not a census; cell-uniform redistribution assumed when intersecting",
+  "downloaded_utc": "2026-12-12T17:04:15Z",
+  "server_last_modified": "Fri, 08 Aug 2025 03:36:27 GMT",
+  "bytes": 158261911,
+  "sha256": "faf500222458db1fad3baf5012c70c935ea0e5fedc4c1e78fa8d4565cb0994b0",
+  "seconds": 254.1,
+  "local_path": "twin-work/cache/worldpop/nga_pop_2026_CN_100m_R2025A_v1.tif",
+  "redistribution": "raw file not committed; derived summaries and a downsampled terrain mesh may be published with attribution"
+}

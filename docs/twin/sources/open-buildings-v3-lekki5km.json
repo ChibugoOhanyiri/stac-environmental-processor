@@ -1,0 +1,27 @@
+{
+  "source_id": "open-buildings-v3-lekki5km",
+  "provider": "Google Open Buildings v3 (Earth Engine GOOGLE/Research/open-buildings/v3/polygons)",
+  "version": "v3 (imagery up to ~2022/2023)",
+  "retrieved_utc": "2026-12-12T17:06:01Z",
+  "method": "buildings whose centroid lies in the 5 km EPSG:32631 window; count and sum of area_in_meters",
+  "result": {
+    "all": {
+      "area_m2": 5457417.9176933775,
+      "count": 36615
+    },
+    "conf_ge_0_75": {
+      "area_m2": 4858836.763639991,
+      "count": 25261
+    }
+  },
+  "license": "CC BY 4.0 or ODbL v1.0 (user's choice)",
+  "attribution": "Google Open Buildings",
+  "use": "completeness reference for OSM only; not used for overlap metrics",
+  "polygons": {
+    "local_path": "twin-work/cache/open_buildings/open_buildings_v3_lekki5km_conf075.geojson",
+    "features": 25261,
+    "bytes": 11311663,
+    "sha256": "fd7bae4cb35a05c1044833bb61a2d3858523f47fa8e6bfd7263fde7783d0e9e6",
+    "filter": "confidence >= 0.75, centroid in window"
+  }
+}
